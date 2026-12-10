@@ -72,7 +72,7 @@ The same element moves differently in different products. Pick one base setting 
 - Distance is relative, never a pixel number picked by eye. One element on its own travels a share of its size (`travel`), a group shares one distance (`travel.group`), text uses `textTravel`. Detail: `references/distance-and-swing.md`.
 - Playful always swings: whatever moves or resizes on its own lands with an overshoot, and one that lands flat is a bug. Flat only: opacity, color, blur, exits, money, errors, and whatever follows another change.
 - The swing belongs to the cause. The item that caused a change swings; everything that follows it moves flat on one spring. The main element appears first, the rest come out from behind it.
-- Calm is soft, not slow: a fast start and a very long slow-down, so every element visibly glides into its place. Its surface, entrances and replaced text move on one curve (`surface.ease`, 400 ms), not a spring. A hero gets more detail, never more time.
+- Calm is soft, not slow, and the slowest mood to the eye: a soft start and a long slow-down, so every element visibly glides into its place. Its surface, entrances and replaced text move on one curve (`surface.ease`, 400 ms), not a spring. A hero gets more detail, never more time.
 - If the user has not said, infer from the product (a payments screen is calm, a sticker picker is playful) and say which you chose.
 
 ### 3. Always true, in every setting

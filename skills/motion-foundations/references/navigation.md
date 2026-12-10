@@ -14,12 +14,12 @@ A spring's duration is where it looks finished, not where it stops. A 360 ms spr
 
 | Mood | Spring | At rest over 120 / 300 / 600 px |
 |---|---|---|
-| Calm | a curve, not a spring: 400 ms on `surface.ease` (0.16, 1, 0.3, 1) | about 250 / 300 / 330 ms; the curve ends at 400 |
+| Calm | a curve, not a spring: 400 ms on `surface.ease` (0.4, 0, 0.1, 1) | about 340 / 365 / 380 ms; the curve ends at 400 |
 | Balanced | 240 ms, bounce 0.1 | 240 / 260 / 270 ms |
 | Playful | 220 ms, bounce 0.2 | 280 / 320 / 345 ms |
 | Quick | 160 ms, bounce 0 | 210 / 240 / 265 ms |
 
-- Calm moves on a curve with a fast start and a very long slow-down, so an element visibly glides into its place over the last third of the time. Its entrances and replaced text move on the same curve. `surface()` returns it; never swap it for a spring.
+- Calm moves on a curve with a soft start and a long slow-down, so an element visibly glides into its place. Pace is judged by the eye, not by the time to rest: Calm reaches half of the way at about 125 ms and 90 percent at about 240 ms, later than Balanced (75, 160), Playful (65, 125) and Quick (50, 120). A Calm that covers most of the way in the first 100 ms reads as Quick. Its entrances and replaced text move on the same curve. `surface()` returns it; never swap it for a spring.
 - The same token for a sheet opening, closing, growing a step, morphing into a screen, and for a modal or card. A surface in one product always moves at one pace; a sheet that opens slower than it grows is a bug.
 - A surface that ends edge to edge: `surface(true)`, bounce 0.
 - Back (a sheet shrinking to its previous step, a screen morphing back): the same spring, bounce included. It is the same move reversed.
@@ -31,7 +31,7 @@ A spring's duration is where it looks finished, not where it stops. A 360 ms spr
 
 Use `enterSlots(mood, count)` from `kit.tsx`; it does this arithmetic:
 
-1. The first new element starts at `enterAfter` (0.3) of the surface token's duration after the tap, whether or not its room was already there: one queue for everything new.
+1. The first new element starts at `enterAfter` (0.3) of the surface token's duration after the tap, at most `enterAfterMax` (72 ms), whether or not its room was already there: one queue for everything new.
 2. Each next one starts one `stagger` later. Order: reading order (top to bottom, left to right). Only where the surface grows over places that have no room yet, take the order its opening edge reaches them, so nothing enters into room that does not exist.
    Lines that belong to one item (a title and its price, an icon and its label) share one slot: a slot is a unit the eye reads as one, not every text node. Past about six slots, group further.
 3. Each lasts `enter.duration`, or what is left until 400 ms, whichever is shorter.
@@ -42,7 +42,7 @@ The hero is part of the queue. Nothing waits for the surface to land: an open sh
 
 ## Replaced text
 
-Swaps on the tap with the kit's `SwapText`. A heading rolls letter by letter (`heading`); a paragraph, a label or a word rises as one piece. Both move on the mood's small spring, which is allowed here: text travels only a few px (`textTravel`), so it is within 1 px of its end long before the ceiling. The roll's wave is capped (`swap.rollSpread`) so its last letter is at rest inside the ceiling too.
+Swaps on the tap with the kit's `SwapText`. The old text always leaves upward and the new one rises from below, forward and back alike. A heading rolls letter by letter in a wave (`heading`); a paragraph, a label or a word rises as one piece. Both move on the mood's small spring, which is allowed here: text travels only a few px (`textTravel`), so it is within 1 px of its end long before the ceiling. The roll's wave is capped (`swap.rollSpread`) so its last letter is at rest inside the ceiling too.
 
 ## Playful squash
 

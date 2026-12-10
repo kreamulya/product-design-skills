@@ -7,8 +7,8 @@
 | A surface to open, close, grow or morph | `useKit().surface()`; `surface(true)` when it ends edge to edge |
 | A new element (row, icon, chip, button, card) | `<Enter show slot>` |
 | The times for several new elements | `enterSlots(mood, count)` |
-| A heading replaced in place (rolls letter by letter) | `<SwapText heading text dir>` |
-| A paragraph, label or button text replaced in place | `<SwapText text dir>` |
+| A heading replaced in place (rolls letter by letter) | `<SwapText heading text>` |
+| A paragraph, label or button text replaced in place | `<SwapText text>` |
 | One word changing inside a line | `<SwapText inline>` |
 | Two unrelated icons in one place | `<SwapIcon state>` |
 | A button | `<Press dark onPress>` |
@@ -21,19 +21,18 @@
 ```tsx
 function Sheet({ mood }: { mood: MoodName }) {
   const [step, setStep] = useState<1 | 2>(1);
-  const dir = useRef<1 | -1>(1);
-  const go = (to: 1 | 2) => { dir.current = to > step ? 1 : -1; setStep(to); };   // state changes on the tap
+  const go = (to: 1 | 2) => setStep(to);                                          // state changes on the tap
   const k = useKit();
   const slots = enterSlots(mood, 3);                                               // back button, row, row: reading order
   return (
     <motion.div animate={{ height: step === 1 ? h1 : h2 }} transition={k.surface()} style={{ overflow: "hidden" }}>
       <Enter show={step === 2} slot={slots[0]}><Press ariaLabel="Back" onPress={() => go(1)}><BackIcon /></Press></Enter>
-      <h2><SwapText heading dir={dir.current} text={step === 1 ? "Welcome" : "Sync your data"} /></h2>
-      <p><SwapText dir={dir.current} delay={k.p.stagger / 2000} text={step === 1 ? "..." : "..."} /></p>
+      <h2><SwapText heading text={step === 1 ? "Welcome" : "Sync your data"} /></h2>
+      <p><SwapText delay={k.p.stagger / 2000} text={step === 1 ? "..." : "..."} /></p>
       {rows.map((row, i) => (
         <Enter key={row.id} show={step === 2} slot={slots[i + 1]} text><Row {...row} /></Enter>
       ))}
-      <Press dark onPress={() => go(2)}><SwapText dir={dir.current} text={step === 1 ? "Get started" : "Continue"} /></Press>
+      <Press dark onPress={() => go(2)}><SwapText text={step === 1 ? "Get started" : "Continue"} /></Press>
     </motion.div>
   );
 }

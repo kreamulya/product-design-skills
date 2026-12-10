@@ -56,9 +56,11 @@ group it belongs to.
 - Curve durations stay inside the size ranges in motion-timing in every personality; the personality only
   picks where in the range. Springs take their duration from the spring tokens instead, which run longer:
   a spring spends the end of its time settling.
-- Calm: soft and elegant, not slow, and very smooth (Dima, 11 Dec): a fast start and a very long slow-down, so
+- Calm: soft and elegant, not slow, and very smooth (Dima, 11 Dec): a soft start and a long slow-down, so
   every element visibly glides into its place. In navigation its surface, entrances and replaced text move on
-  one curve, not a spring (token `surface.ease` 0.16, 1, 0.3, 1 over 400 ms). Long end of each range (about
+  one curve, not a spring (token `surface.ease` 0.4, 0, 0.1, 1 over 400 ms). It must be the slowest mood to
+  the eye, judged by the half-way time, not the time to rest: half of the way at about 125 ms (Balanced 75,
+  Playful 65, Quick 50). A first try (0.16, 1, 0.3, 1) covered half the way in 41 ms and read as Quick. Long end of each range (about
   1.2x), bounce 0, almost no scale (0.985), blur that clears slowly, the longest gaps between items (80 ms).
 - Balanced sits between: a gentle settle.
 - Quick: no swings (bounce 0), sharp ease-out, short durations (about 0.75x, springs 200/240/320 ms), tiny
@@ -207,7 +209,7 @@ group it belongs to.
   The swing comes from the spring, not from a long trip; letters and digits cap bounce at 0.35
   (`textSpring`), since a big bounce makes glyphs jitter.
 - A replaced heading always rolls (Dima, 11 Dec): old letters leave upward one after another, new ones come
-  from below, in a wave, each about a third of the stagger apart, the whole wave at most 100 ms wide so it
+  from below (always this way, forward and back), in a wave, each about a third of the stagger apart, the whole wave at most 160 ms wide so it
   fits the navigation ceiling. A paragraph, a label or a button text rises as one piece; partial changes keep
   the partial swap. Any text that changes uses the kit's text components (`SwapText heading` in the skill kit,
   `RollingWord` in the playground; `SwapText` / `SwapWord` for the rest), never a home-made fade.
