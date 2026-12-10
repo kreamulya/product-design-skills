@@ -28,11 +28,15 @@ export function useKit() {
   /** A curve, in ms at Balanced; scaled by the mood. For opacity, blur and color. */
   const curve = (ms: number) => ({ duration: s(ms * p.durationScale), ease: easeOut }) as const;
   /** The one spring for every surface: a sheet or modal opening, closing, growing, morphing.
-   *  At rest inside the 400 ms ceiling in every mood. Edge to edge: no overshoot. */
+   *  At rest inside the 400 ms ceiling in every mood. Edge to edge: no overshoot. Calm moves on
+   *  its slow-down curve instead of a spring. */
+  const glide = "ease" in p.surface ? (p.surface.ease as Bezier) : null; // Calm: a long slow-down curve
   const surface = (edgeToEdge = false) =>
-    ({ type: "spring", visualDuration: s(p.surface.duration), bounce: edgeToEdge ? 0 : p.surface.bounce }) as const;
+    glide
+      ? ({ duration: s(p.surface.duration), ease: glide } as const)
+      : ({ type: "spring", visualDuration: s(p.surface.duration), bounce: edgeToEdge ? 0 : p.surface.bounce } as const);
   const textBlur = `blur(${(p.blur * 0.018).toFixed(3)}em)`; // in em: scales with the type
-  return { name, p, reduced, easeOut, spring, curve, surface, textBlur };
+  return { name, p, reduced, easeOut, glide, spring, curve, surface, textBlur };
 }
 
 export type Slot = { delay: number; seconds: number };
@@ -67,7 +71,9 @@ export function Enter({ show, slot, from, text = false, style, children }: {
   const clear = text ? "blur(0em)" : "blur(0px)";
   const delay = slot?.delay ?? 0;
   const fade = { duration: slot?.seconds ?? s(e.duration), ease: k.easeOut, delay };
-  const move = slot
+  const move = k.glide
+    ? { duration: slot?.seconds ?? s(e.duration), ease: k.glide, delay }
+    : slot
     ? { type: "spring" as const, visualDuration: slot.seconds * tokens.enterSpring, bounce: Math.min(k.p.spring.small.bounce, 0.3), delay }
     : { ...k.spring("small"), delay };
   const x = from?.x ?? 0;
@@ -95,7 +101,9 @@ export function Enter({ show, slot, from, text = false, style, children }: {
 }
 
 /** Text replaced in place: a title, a paragraph, a button label, a word. Old and new share one
- *  cell and overlap for a moment. `dir` is 1 going forward, -1 going back. */
+ *  cell and overlap for a moment. `dir` is 1 going forward, -1 going back.
+ *  With `heading` the text rolls letter by letter, in a wave: old letters leave upward one after
+ *  another, new ones rise from below. Every replaced heading uses it. */
 export function SwapText({ text, heading = false, dir = 1, delay = 0, inline = false, style }: {
   text: string;
   heading?: boolean;
@@ -113,6 +121,53 @@ export function SwapText({ text, heading = false, dir = 1, delay = 0, inline = f
   useLayoutEffect(() => { if (inline && measure.current) setWidth(measure.current.offsetWidth); }, [text, inline]);
   const hidden = k.reduced ? { opacity: 0 } : { opacity: 0, y: travel, filter: k.textBlur };
   const gone = k.reduced ? { opacity: 0 } : { opacity: 0, y: -travel, filter: k.textBlur };
+  if (heading && !k.reduced) {
+    // The wave: letters a step apart, the whole spread capped so the last letter is at rest
+    // inside the ceiling.
+    const letters = text.replace(/\s/g, "").length;
+    const blurMs = tokens.swap.blur * k.p.durationScale;
+    const stepMs = k.p.stagger * tokens.swap.rollStep;
+    const spread = Math.max(0, Math.min(tokens.swap.rollSpread, tokens.duration.morphMax - delay * 1000 - 2 * stepMs - blurMs));
+    const step = s(Math.min(stepMs, spread / Math.max(1, letters - 1)));
+    const y = k.glide
+      ? { duration: s(blurMs), ease: k.glide }
+      : k.spring("small", Math.min(k.p.spring.small.bounce, tokens.swap.bounceMax));
+    const letter = {
+      enter: hidden,
+      shown: { opacity: 1, y: 0, filter: "blur(0em)", transition: { y, opacity: k.curve(tokens.swap.in), filter: k.curve(tokens.swap.blur) } },
+      exit: { ...gone, transition: k.curve(tokens.swap.out) },
+    };
+    let n = 0;
+    return (
+      <span style={{ display: "grid", position: "relative", ...style }}>
+        <AnimatePresence initial={false}>
+          <motion.span
+            key={text}
+            aria-label={text}
+            style={{ gridArea: "1 / 1", display: "block" }}
+            initial="enter"
+            animate="shown"
+            exit="exit"
+            variants={{
+              enter: {},
+              shown: { transition: { staggerChildren: step, delayChildren: delay + step * 2 } },
+              exit: { transition: { staggerChildren: step } },
+            }}
+          >
+            {text.split(/(\s+)/).map((word, w) =>
+              /^\s+$/.test(word) ? " " : (
+                <span key={w} aria-hidden="true" style={{ display: "inline-block", whiteSpace: "pre" }}>
+                  {word.split("").map((ch) => (
+                    <motion.span key={n++} variants={letter} style={{ display: "inline-block" }}>{ch}</motion.span>
+                  ))}
+                </span>
+              ),
+            )}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    );
+  }
   return (
     <motion.span
       style={{ display: inline ? "inline-grid" : "grid", position: "relative", verticalAlign: "bottom", ...style }}
@@ -129,7 +184,9 @@ export function SwapText({ text, heading = false, dir = 1, delay = 0, inline = f
           animate={{ opacity: 1, y: 0, filter: "blur(0em)" }}
           exit={{ ...gone, transition: k.curve(tokens.swap.out) }}
           transition={{
-            y: { ...k.spring("small", Math.min(k.p.spring.small.bounce, tokens.swap.bounceMax)), delay },
+            y: k.glide
+              ? { duration: s(tokens.swap.blur * k.p.durationScale), ease: k.glide, delay }
+              : { ...k.spring("small", Math.min(k.p.spring.small.bounce, tokens.swap.bounceMax)), delay },
             opacity: { ...k.curve(tokens.swap.in), delay },
             filter: { ...k.curve(tokens.swap.blur), delay },
           }}

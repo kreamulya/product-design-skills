@@ -52,14 +52,16 @@ A curve is a timer: it has a fixed start and end, so if the user changes their m
 | Size | Calm | Balanced | Playful | Quick |
 |---|---|---|---|---|
 | small (press, toggle, icon, badge) | 360 ms, bounce 0 | 300 ms, 0.2 | 260 ms, 0.45 | 200 ms, 0 |
-| medium (popover, card, tab indicator) | 460 ms, 0 | 400 ms, 0.15 | 340 ms, 0.35 | 240 ms, 0 |
-| large (sheet, modal, screen) | 560 ms, 0 | 500 ms, 0.1 | 440 ms, 0.28 | 320 ms, 0 |
+| medium (popover, card) | 460 ms, 0 | 400 ms, 0.15 | 340 ms, 0.35 | 240 ms, 0 |
+| large (a big element outside navigation: a sheet settling after a drag) | 560 ms, 0 | 500 ms, 0.1 | 440 ms, 0.28 | 320 ms, 0 |
 
 Springs on text (letters, digits, words) cap bounce at 0.35 in every personality: past that, glyphs jitter.
 
+These three are not for navigation. A sheet, modal or screen that opens, closes, grows or morphs takes the `surface` token, and a tab pill moving with it takes the same token at bounce 0 (motion-foundations, `references/navigation.md`).
+
 ## Personality
 
-- **Calm**: bounce 0 everywhere. Longer, softer springs. Character comes from continuity, not wobble.
+- **Calm**: bounce 0 everywhere. Longer, softer springs; in navigation a slow-down curve instead of a spring. Character comes from continuity, not wobble.
 - **Balanced**: a gentle settle (0.1 to 0.2). Visible only if you look for it.
 - **Playful**: short springs with a visible swing: 0.45 on small parts, 0.35 on medium, 0.28 on large surfaces. Fast, with impact: a Playful spring never drags. Which elements swing and which stay flat is decided in motion-foundations. Where an overshoot would poke out, the swing goes into the element's shape instead:
 

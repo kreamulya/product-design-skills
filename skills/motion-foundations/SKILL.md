@@ -72,7 +72,7 @@ The same element moves differently in different products. Pick one base setting 
 - Distance is relative, never a pixel number picked by eye. One element on its own travels a share of its size (`travel`), a group shares one distance (`travel.group`), text uses `textTravel`. Detail: `references/distance-and-swing.md`.
 - Playful always swings: whatever moves or resizes on its own lands with an overshoot, and one that lands flat is a bug. Flat only: opacity, color, blur, exits, money, errors, and whatever follows another change.
 - The swing belongs to the cause. The item that caused a change swings; everything that follows it moves flat on one spring. The main element appears first, the rest come out from behind it.
-- Calm is soft, not slow. A hero gets more detail, never more time.
+- Calm is soft, not slow: a fast start and a very long slow-down, so every element visibly glides into its place. Its surface, entrances and replaced text move on one curve (`surface.ease`, 400 ms), not a spring. A hero gets more detail, never more time.
 - If the user has not said, infer from the product (a payments screen is calm, a sticker picker is playful) and say which you chose.
 
 ### 3. Always true, in every setting
@@ -91,8 +91,7 @@ The same element moves differently in different products. Pick one base setting 
 ### 4. Navigation and new elements (arithmetic: `references/navigation.md`, code: `references/recipes.md`)
 
 - Navigation is at rest within 400 ms of the tap (`duration.morphMax`), in every personality: a tab switch, a page or step change, a sheet or modal opening or closing, a sheet or card changing size, a screen morph. The count includes the old fade, the gaps, the entrances, the hero and the spring's settling tail; at rest means within 1 px.
-- A spring's duration is not its rest. At bounce 0 it rests at about 1.3 x its duration, so no navigation spring is longer than 300 ms at bounce 0, and a surface never takes a bounce above 0.3.
-- Every surface move uses one token, `surface` (Calm 240 ms bounce 0, Balanced 240 / 0.1, Playful 220 / 0.2, Quick 160 / 0): a sheet or modal opening and closing, a sheet growing a step, a sheet morphing into a screen. The same pace everywhere in the product; forward and back the same spring; `small`, `medium` and `large` are never used for navigation.
+- Every surface move uses one token, `surface` (Calm a 400 ms slow-down curve, Balanced 240 ms bounce 0.1, Playful 220 / 0.2, Quick 160 / 0): a sheet or modal opening and closing, a sheet growing a step, a sheet morphing into a screen. The same pace everywhere in the product; forward and back the same spring; `small`, `medium` and `large` are never used for a surface in navigation: a spring's duration is not its rest.
 - Every new element enters on its own, visibly. It mounts at opacity 0 and arrives with opacity, blur (`blur`), travel (`enter.travel`: 10, 12, 16, 6 px) and scale (`enterScale`); opacity and blur on a curve, position and scale on the small spring; several one `stagger` apart, in reading order.
 - Inside navigation every new element, the hero included, takes a slot from the kit's `enterSlots`: it starts at `enterAfter` (0.3) of the surface's duration and lasts `enter.duration` (420, 300, 260, 180 ms) or what is left until 400 ms, whichever is shorter; never under 180 ms (halve the gap first); its position and scale ride a spring of 0.75 x that time, bounce at most 0.3, so the tail fits too. Outside navigation it keeps its full duration and the small spring.
 - A mask, an edge or a neighbour uncovering an element is not an entrance. A mask only hides what has no room yet, always with a soft edge; the entrance still plays behind it. `references/masks-and-lists.md`.
@@ -102,7 +101,7 @@ The same element moves differently in different products. Pick one base setting 
 
 ### 5. Text, numbers and icons (detail: `references/text-numbers-icons.md`)
 
-- Text replaced in place uses the `swap` token: old and new in one grid cell; the new one rises `textTravel` (a heading twice that) on the small spring with bounce capped at 0.35, opacity over 200 ms, blur (`blur` x 0.018 em) clearing over 220 ms; the old one leaves upward over 150 ms from the tap; times x `durationScale`. Never `mode="wait"`, never a plain cross-fade, never a glyph clipped by a mask.
+- Text replaced in place uses the kit's `SwapText` (token `swap`): old and new in one grid cell, the new rising `textTravel` with blur while the old leaves upward from the tap. A replaced heading always rolls letter by letter, in a wave (`SwapText heading`); a paragraph, label or button text rises as one piece. Never `mode="wait"`, never a plain cross-fade, never a glyph clipped by a mask.
 - Only the part of a string that changed moves; its box resizes smoothly. Letters, digits and icon rotations cap bounce at 0.35.
 - Headings appear by line (`reveal` token), never word by word. Small fields never animate typing; a hero amount animates each new character.
 - Digits roll in the direction of change, half a stagger apart; a fast counter animates nothing per digit.

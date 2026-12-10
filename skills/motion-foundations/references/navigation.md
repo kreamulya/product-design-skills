@@ -14,11 +14,12 @@ A spring's duration is where it looks finished, not where it stops. A 360 ms spr
 
 | Mood | Spring | At rest over 120 / 300 / 600 px |
 |---|---|---|
-| Calm | 240 ms, bounce 0 | 315 / 360 / 400 ms |
+| Calm | a curve, not a spring: 400 ms on `surface.ease` (0.16, 1, 0.3, 1) | about 250 / 300 / 330 ms; the curve ends at 400 |
 | Balanced | 240 ms, bounce 0.1 | 240 / 260 / 270 ms |
 | Playful | 220 ms, bounce 0.2 | 280 / 320 / 345 ms |
 | Quick | 160 ms, bounce 0 | 210 / 240 / 265 ms |
 
+- Calm moves on a curve with a fast start and a very long slow-down, so an element visibly glides into its place over the last third of the time. Its entrances and replaced text move on the same curve. `surface()` returns it; never swap it for a spring.
 - The same token for a sheet opening, closing, growing a step, morphing into a screen, and for a modal or card. A surface in one product always moves at one pace; a sheet that opens slower than it grows is a bug.
 - A surface that ends edge to edge: `surface(true)`, bounce 0.
 - Back (a sheet shrinking to its previous step, a screen morphing back): the same spring, bounce included. It is the same move reversed.
@@ -35,13 +36,13 @@ Use `enterSlots(mood, count)` from `kit.tsx`; it does this arithmetic:
    Lines that belong to one item (a title and its price, an icon and its label) share one slot: a slot is a unit the eye reads as one, not every text node. Past about six slots, group further.
 3. Each lasts `enter.duration`, or what is left until 400 ms, whichever is shorter.
 4. If less than `enterMin` (180 ms) is left for the last one, halve the gap and count again, as often as needed.
-5. Opacity and blur run on a curve over that time. Position and scale ride a spring of `enterSpring` (0.75) x that time, with the small spring's bounce capped at 0.3: a spring rests after its duration, and the token's own small spring started this late would still be moving past 400 ms.
+5. Opacity and blur run on a curve over that time. Position and scale ride a spring of `enterSpring` (0.75) x that time (Calm: its slow-down curve over the whole time), with the small spring's bounce capped at 0.3: a spring rests after its duration, and the token's own small spring started this late would still be moving past 400 ms.
 
 The hero is part of the queue. Nothing waits for the surface to land: an open sheet with an empty space where its hero will be is a bug.
 
 ## Replaced text
 
-Swaps on the tap with the kit's `SwapText`. It moves on the mood's small spring, which is allowed here: the text travels only a few px (`textTravel`), so it is within 1 px of its end long before the ceiling.
+Swaps on the tap with the kit's `SwapText`. A heading rolls letter by letter (`heading`); a paragraph, a label or a word rises as one piece. Both move on the mood's small spring, which is allowed here: text travels only a few px (`textTravel`), so it is within 1 px of its end long before the ceiling. The roll's wave is capped (`swap.rollSpread`) so its last letter is at rest inside the ceiling too.
 
 ## Playful squash
 
@@ -49,8 +50,8 @@ Swaps on the tap with the kit's `SwapText`. It moves on the mood's small spring,
 
 ## A whole screen opening, and morphs
 
-- A screen reveals once, when it opens. The old one only fades out, fast; the new one never moves as a whole. Navigation is a passage, not a moment to watch: switching tabs, changing a page or morphing one screen into another must finish, counted from the tap to the surface and everything kept at rest (the old screen's fade, the gaps between units, the move itself and the entrances), within the morph ceiling (token `duration.morphMax`, 400 ms) in every personality. A personality decides how that time is spent (curve, gap, travel), never how long it is; Quick stays shorter on its own. When the units and gaps do not fit, shorten the gaps and the move; a Calm tab switch that takes 800 ms is a bug. Its big units on the first screen cascade top to bottom, one gap apart, on one clock. Inside a surface that grows (a sheet rising, a panel opening from one edge) the order follows the opening edge instead: what the edge reaches first appears first, so nothing shows before its room exists. A unit is the biggest meaningful group: a section of text, or a whole grid or list of similar cards, which arrives together. Never line by line on a page of text, never card by card in a grid: that is too much. Every unit reveals with the same motion, whatever it holds (a section of text, a card, a tile with a live component), so every screen of the product opens the same way. What is inside a unit arrives with it: its own entrance animations do not run on open, or the unit rises while its content animates inside it. Content below the fold is simply there; scrolling never triggers appear animations.
-- Morphing: when an element changes state, what both states share is kept and moved, never removed and drawn again. An icon button that gains a label widens; its icon swaps in place and slides aside, and the label fades into the room that opened. A row that opens into a card grows its avatar and its title into the heading and moves them on one spring; the new details fade in once there is room. Only what is new appears, only what is gone leaves. Whether a change should morph at all, and what is worth keeping, is the three-part test in motion-director. Any morph is a passage, not a moment to watch: an element morph takes the spring one size smaller than an ordinary move of that element would (the small spring where a move would take the medium one). A screen or view morph (a sheet growing into a full screen, a list turning into cards) is navigation, a passing moment: it runs faster than an ordinary screen transition or entrance and never longer than about 400 ms in any setting (`duration.morphMax`).
+- A whole screen or page opening fresh (a tab switch, a first load) reveals once, by big units; this is not the rule for new elements on a surface already on screen, which enter one by one (above). The old one only fades out, fast; the new one never moves as a whole. Its big units on the first screen cascade top to bottom, one gap apart, on one clock. A unit is the biggest meaningful group: a section of text, or a whole grid or list of similar cards, which arrives together. Never line by line on a page of text, never card by card in a grid: that is too much. Every unit reveals with the same motion, whatever it holds (a section of text, a card, a tile with a live component), so every screen of the product opens the same way. What is inside a unit arrives with it: its own entrance animations do not run on open, or the unit rises while its content animates inside it. Content below the fold is simply there; scrolling never triggers appear animations.
+- Morphing: when an element changes state, what both states share is kept and moved, never removed and drawn again. An icon button that gains a label widens; its icon swaps in place and slides aside, and the label fades into the room that opened. A row that opens into a card grows its avatar and its title into the heading and moves them on one spring; the new details fade in once there is room. Only what is new appears, only what is gone leaves. Whether a change should morph at all, and what is worth keeping, is the three-part test in motion-director. An element morph in place (a button gaining a label, a row opening into a card) takes the spring one size smaller than an ordinary move of that element would (the small spring where a move would take the medium one). A screen or view morph (a sheet growing into a full screen, a list turning into cards) is navigation and takes `surface()`, like every other surface move.
 
 ---
 Part of motion-foundations. The short rules are in `../SKILL.md`; this file is the detail behind them.
