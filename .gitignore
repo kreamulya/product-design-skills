@@ -5,3 +5,7 @@ dist/
 .client-names.local
 research/
 zipzap-motion-skills.zip
+
+# local fresh-agent test page (agents' raw output, not part of the product)
+playground/web/agent.html
+playground/web/src/agent-test/

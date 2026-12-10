@@ -102,6 +102,7 @@ group it belongs to.
   whose surfaces cover whatever is not in its room yet. A mask is only for content with no surface of its own
   (bare text, icons, rows on the page background), which would otherwise show over its neighbours. Kit `ListRow`
   `mask={false}` (Foundations List, Drag, the Instant save template).
+- Every new element has its own appear animation, however small (Dima, 10 Dec, after the fresh-agent renders): opacity always, blur on text and icons, a small move or scale of its kind, starting when its room exists. A mask, an edge or a neighbour uncovering it is not an appearance, and small elements in a morph are where this gets skipped. Only content that belongs to a surface arriving as a whole rides in with it. The audit is a table (element; kept, replaced, new or gone; entrance or exit; why), and every row marked new must name an entrance.
 - Never, anywhere, show an element cut by a hard edge. A mask, when one is needed, always has a soft gradient edge,
   and what it reveals fades in with it (items slide into the fade, or fade one by one on a small stagger that follows the edge).
 - Lists. A leaving item (card, row) is never masked and never slid over: it fades and shrinks a little in

@@ -63,7 +63,7 @@ A brand mark that changes (a logo shortening to its mark, a wordmark resolving o
 ### 5. Give every motion a cause and one clock
 
 - Each motion starts where its cause is: at the tap, at the trigger, at the edge.
-- What sits on a moving surface has no entrance of its own; it arrives with the surface. Only the hero may play after the surface lands.
+- What already belongs to a surface that arrives as a whole (the content of a sheet sliding in) has no entrance of its own; it arrives with the surface. Only the hero may play after the surface lands. This does not cover what is new on a surface that is already on screen: in a step change or a morph every new element, however small, gets its own entrance (motion-foundations), never just an edge or a mask passing over it.
 - Things that move because of one change move together, on one value.
 - An answer to a tap starts at the tap, not when the wait behind it is over.
 
@@ -97,6 +97,7 @@ Instant    the list rows themselves: nothing about them changes.
 
 - The input is named, and every assumed state is written down.
 - Every change has a kind from the table, and each morph passed all three parts of the test.
+- In every morph the brief lists what is kept, replaced, new and gone, and each new piece has an entrance named.
 - There is at most one hero, and the rest of the screen is quiet.
 - Every motion has a cause it starts from.
 - The brief exists in a few lines, and was written before the code.
