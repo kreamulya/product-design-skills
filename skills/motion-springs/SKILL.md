@@ -34,7 +34,7 @@ A curve is a timer: it has a fixed start and end, so if the user changes their m
 | It moves and can be interrupted mid-way (toggle knob, tab indicator, sheet) | spring; a small state change written in CSS may use a transition, which also reverses (motion-interruption) |
 | It appears or leaves (menu, popover, toast, modal, new item) | written in CSS: a transition with ease-out, at the duration from motion-timing. Written in a spring library: position and scale on the personality's spring for its size, opacity and blur on a curve. Playful is always the spring, so the size overshoots. Exits: no bounce (a curve, or a spring at bounce 0 where it must stay interruptible) |
 | It shows time passing | linear |
-| Color, opacity, blur, shadow | curve, never a spring with bounce |
+| Color, opacity, blur, shadow | curve, never a spring with bounce. One exception: when a whole change is driven by one progress value at bounce 0 (a morph, a drag), opacity and blur may be read from that progress over a part of its range (clamped to 0 to 1), so they reverse with it; with any bounce they keep their own curve |
 
 ### Writing a spring
 

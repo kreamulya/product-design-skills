@@ -52,7 +52,7 @@ Mark each state as given or assumed. If an assumption would change the kind of m
 | The user is waiting | A loop, at the place they are waiting on |
 | Seen hundreds of times a day | Nothing. Instant. |
 
-The morph test has three parts, and all three must hold: something real is shared, its path does not cross other content or the whole screen, and the user has not left the task. If one fails, use a transition. Inside a morph, keep the containers and replace what is in them whenever moving the pieces themselves would send them over each other.
+The morph test has three parts, and all three must hold: something real is shared, its path does not cross other content or the whole screen, and the user has not left the task. If one fails, use a transition. Inside a morph, keep the containers and replace what is in them whenever moving the pieces themselves would send them over each other. The test never changes the design: if a piece can only move cleanly by changing what the frames show (a different order of layers, a different position), that piece fails and is replaced, and the design stays as given. Raise it as a question, do not decide it.
 
 ### 4. Find the one hero
 
