@@ -15,7 +15,7 @@ function kit(mood: Mood) {
     p,
     spring: (size: "small" | "medium" | "large", bounce = p.spring[size].bounce) =>
       ({ type: "spring", visualDuration: s(p.spring[size].duration), bounce }) as const,
-    curve: (ms: number) => ({ duration: s(ms), ease: p.easeOut }) as const,
+    curve: (ms: number) => ({ duration: s(ms), ease: p.easeOut as [number, number, number, number] }),
     enterMs: p.enter.duration,
     exitMs: Math.round(p.enter.duration * tokens.exitFactor),
     gap: s(p.stagger),
@@ -70,8 +70,10 @@ A sheet going from step 1 to step 2 opens room for two rows. The surface moves o
 
 ```tsx
 const k = kit(mood);
-const surface = k.spring("medium", 0);                          // an edge-to-edge or anchored surface: bounce 0
-const roomAt = (surface.visualDuration * tokens.enterAfter);    // when the room is open enough to enter
+const size = fits(k.p.spring.large.duration) ? "large" : fits(k.p.spring.medium.duration) ? "medium" : "small";
+const surface = k.spring(size, touchesEdges ? 0 : undefined);  // bounce 0 only if it ends edge to edge; a floating sheet keeps the base bounce
+const roomAt = surface.visualDuration * tokens.enterAfter;       // when the room is open enough to enter
+// fits = (ms) => ms <= tokens.duration.morphMax: step down a spring token until it fits; never min() a new number
 
 <motion.div style={{ height }} /* measured, animated on `surface` */>
   <Header />
@@ -86,7 +88,10 @@ const roomAt = (surface.visualDuration * tokens.enterAfter);    // when the room
 
 - Order: reading order, top to bottom, unless the opening edge clearly reaches them the other way and they are not text.
 - If the rows have no surface of their own, keep them inside the open room with a soft-edged mask on the same spring. The mask only hides what has no room yet; the `Enter` still plays.
-- The surface lands within `duration.morphMax`. The rows start before it lands and may finish after it: their entrance is what the user came for.
+- The surface lands within `duration.morphMax`. The rows start before it lands and may finish after it: their entrance is what the user came for. Text replaced in the same change is timed like a new element.
+- An icon inside a row rides in with its row; it needs its own entrance only when it arrives alone.
+- The way back: every row starts its exit on the tap, and the mask still follows the closing edge. The surface starts closing on the same frame, so the room never stands empty and open.
+- A still copy used only for measuring is `aria-hidden` and `inert`, so its buttons cannot be reached.
 
 ## An element that comes out from behind the main one
 
