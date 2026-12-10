@@ -70,8 +70,10 @@ A sheet going from step 1 to step 2 opens room for two rows. The surface moves o
 
 ```tsx
 const k = kit(mood);
-const surface = k.spring("small", touchesEdges ? 0 : undefined); // token `resize`: a surface resizing in place always takes the small spring
-const roomAt = surface.visualDuration * tokens.enterAfter;       // when the room is open enough to enter
+const r = k.p.resize;                                            // token `resize`: at rest inside the 400 ms ceiling
+const surface = { type: "spring", visualDuration: r.duration / 1000, bounce: touchesEdges ? 0 : r.bounce } as const;
+const roomAt = (r.duration / 1000) * tokens.enterAfter;          // the first row starts here; the next one a stagger later
+// each row lasts min(enter.duration, morphMax - its start); under enterMin, halve the gap (references/navigation.md)
 
 <motion.div style={{ height }} /* measured, animated on `surface` */>
   <Header />
@@ -86,8 +88,8 @@ const roomAt = surface.visualDuration * tokens.enterAfter;       // when the roo
 
 - Order: reading order, top to bottom, unless the opening edge clearly reaches them the other way and they are not text.
 - If the rows have no surface of their own, keep them inside the open room with a soft-edged mask on the same spring. The mask only hides what has no room yet; the `Enter` still plays.
-- The surface takes the small spring in every personality (360, 300, 260, 200 ms): growing taller is a passage, and Quick must look quick. Never pick a larger token because it still fits under `duration.morphMax`.
-- The surface lands within `duration.morphMax`. The rows start before it lands and may finish after it: their entrance is what the user came for. Text replaced in the same change is timed like a new element.
+- The surface uses `resize` in every personality and the same spring on the way back. It is at rest inside `duration.morphMax`, and so is the last row: pass each `Enter` the duration that is left, never its full token if that would land after 400 ms.
+- Text replaced in the same change swaps on the tap with the `swap` token.
 - An icon inside a row rides in with its row; it needs its own entrance only when it arrives alone.
 - The way back: every row starts its exit on the tap, and the mask still follows the closing edge. The surface starts closing on the same frame, so the room never stands empty and open.
 - A still copy used only for measuring is `aria-hidden` and `inert`, so its buttons cannot be reached.

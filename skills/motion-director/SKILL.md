@@ -63,7 +63,7 @@ A brand mark that changes (a logo shortening to its mark, a wordmark resolving o
 ### 5. Give every motion a cause and one clock
 
 - Each motion starts where its cause is: at the tap, at the trigger, at the edge.
-- What already belongs to a surface that arrives as a whole (the content of a sheet sliding in) has no entrance of its own; it arrives with the surface. The hero and the entrances of new elements may land after the surface; nothing else does. This does not cover what is new on a surface that is already on screen: in a step change or a morph every new element, however small, gets its own entrance (motion-foundations), never just an edge or a mask passing over it.
+- What already belongs to a surface that arrives as a whole (the content of a sheet sliding in) has no entrance of its own; it arrives with the surface. When a surface opens (a sheet or modal arriving), only the hero may play after it lands. In navigation (a step change, a resize, a morph) nothing lands after the 400 ms ceiling, the hero included. This does not cover what is new on a surface that is already on screen: in a step change or a morph every new element, however small, gets its own entrance (motion-foundations), never just an edge or a mask passing over it.
 - Things that move because of one change move together, on one value.
 - An answer to a tap starts at the tap, not when the wait behind it is over.
 
