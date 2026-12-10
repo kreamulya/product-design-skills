@@ -1,45 +1,40 @@
 # Navigation, in detail
 
-Navigation is any change that takes the user to the next thing: a tab switch, a page change, a step change inside a sheet, a sheet or card changing size, one screen morphing into another. It is a passage, not a moment to watch.
+Navigation is any change that takes the user to the next thing: a tab switch, a page change, a sheet or modal opening or closing, a step change inside a sheet, a sheet or card changing size, one screen morphing into another. It is a passage, not a moment to watch.
 
 ## The ceiling counts to rest
 
-Everything is at rest within `duration.morphMax` (400 ms) from the tap, in every personality: the old content's fade, the gaps, the move, the entrances, and the tail of the spring. At rest means within 1 px of the end.
+Everything is at rest within `duration.morphMax` (400 ms) from the tap, in every personality: the old content's fade, the gaps, the move, the entrances, the hero, and the tail of the spring. At rest means within 1 px of the end.
 
-A spring's duration is where it looks finished, not where it stops. Measured over 115 px:
+A spring's duration is where it looks finished, not where it stops. A 360 ms spring at bounce 0 rests at 470 ms over 120 px and later over more; a 560 ms one is still moving at 700 ms. So the spring tokens `small`, `medium` and `large` are never used for navigation.
 
-| Spring | At rest |
-|---|---|
-| 360 ms, bounce 0 | 470 ms: over the ceiling |
-| 300 ms, bounce 0 | 390 ms |
-| 260 ms, bounce 0.1 | 260 ms |
-| 220 ms, bounce 0.3 | 280 ms, 5 px past the end |
-| 260 ms, bounce 0.45 | 435 ms, 14 px past the end: over the ceiling, and too much swing for a surface |
-| 160 ms, bounce 0 | 210 ms |
+## One spring for every surface
 
-So: no navigation spring is longer than 300 ms at bounce 0, and a surface never takes a bounce above 0.3.
+`personality.surface`, through `useKit().surface()` in `kit.tsx`:
 
-## Which spring
+| Mood | Spring | At rest over 120 / 300 / 600 px |
+|---|---|---|
+| Calm | 240 ms, bounce 0 | 315 / 360 / 400 ms |
+| Balanced | 240 ms, bounce 0.1 | 240 / 260 / 270 ms |
+| Playful | 220 ms, bounce 0.2 | 280 / 320 / 345 ms |
+| Quick | 160 ms, bounce 0 | 210 / 240 / 265 ms |
 
-| Change | Spring |
-|---|---|
-| A surface changing size in place | `personality.resize` (Calm 300 / 0, Balanced 260 / 0.1, Playful 220 / 0.3, Quick 160 / 0) |
-| A surface that ends edge to edge | The same duration at bounce 0 |
-| Going back a step | The same spring as going forward: it is the same move reversed, not a close |
-
-Never pick a larger token because it still seems to fit. Never build a new number with `min()`.
+- The same token for a sheet opening, closing, growing a step, morphing into a screen, and for a modal or card. A surface in one product always moves at one pace; a sheet that opens slower than it grows is a bug.
+- A surface that ends edge to edge: `surface(true)`, bounce 0.
+- Back, close, dismiss: the same spring. It is the same move reversed.
+- Never another token because it seems to fit, never a number built with `min()`.
 
 ## Entrances inside navigation
 
-1. The first new element starts at `enterAfter` (0.3) of the surface's duration after the tap.
+Use `enterSlots(mood, count)` from `kit.tsx`; it does this arithmetic:
+
+1. The first new element starts at `enterAfter` (0.3) of the surface token's duration after the tap, whether or not its room was already there: one queue for everything new, in reading order.
 2. Each next one starts one `stagger` later, in reading order.
 3. Each lasts `enter.duration`, or what is left until 400 ms, whichever is shorter.
-4. If less than `enterMin` (180 ms) is left for the last one, halve the gap and count again.
+4. If less than `enterMin` (180 ms) is left for the last one, halve the gap and count again, as often as needed.
 5. Opacity and blur run on a curve over that time. Position and scale ride a spring of `enterSpring` (0.75) x that time, with the small spring's bounce capped at 0.3: a spring rests after its duration, and the token's own small spring started this late would still be moving past 400 ms.
 
-Balanced, two rows: the sheet takes 260 ms; row one runs 78 to 378 ms, row two 138 to 400 ms (262 ms, its spring 196 ms). Calm, two rows: 90 to 400 and 170 to 400 (230 ms).
-
-Outside navigation (a state change on a still screen, a sheet or modal that opens) an entrance keeps its full `enter.duration`, and the one hero may play after the surface lands.
+The hero is part of the queue. Nothing waits for the surface to land: an open sheet with an empty space where its hero will be is a bug.
 
 ## Replaced text
 

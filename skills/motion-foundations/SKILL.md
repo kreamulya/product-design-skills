@@ -31,7 +31,7 @@ People rarely notice good motion. They notice that a product feels fast, physica
 1. Direction: the brief from motion-director.
 2. The table: every element, its fate, its entrance or exit (rule 1).
 3. The numbers: the product's personality from `references/tokens.json`. With a mood switch, read by key; never hard-code one personality.
-4. The build: each row of the table from its recipe in `references/recipes.md`.
+4. The build: copy `references/kit.tsx` and `tokens.json` beside your code and build every row of the table from the kit's parts (`references/recipes.md`). Never write your own text swap, icon swap, press, entrance or surface spring.
 5. The search: every line of the table in "Done when", run against your own code.
 6. The review: slowed down, then spammed (rule 7), and the ceiling measured: tap to rest, in the slowest personality.
 
@@ -90,11 +90,11 @@ The same element moves differently in different products. Pick one base setting 
 
 ### 4. Navigation and new elements (arithmetic: `references/navigation.md`, code: `references/recipes.md`)
 
-- Navigation is at rest within 400 ms of the tap (`duration.morphMax`), in every personality: a tab switch, a page or step change, a sheet or card changing size, a screen morph. The count includes the old fade, the gaps, the entrances and the spring's settling tail; at rest means within 1 px.
+- Navigation is at rest within 400 ms of the tap (`duration.morphMax`), in every personality: a tab switch, a page or step change, a sheet or modal opening or closing, a sheet or card changing size, a screen morph. The count includes the old fade, the gaps, the entrances, the hero and the spring's settling tail; at rest means within 1 px.
 - A spring's duration is not its rest. At bounce 0 it rests at about 1.3 x its duration, so no navigation spring is longer than 300 ms at bounce 0, and a surface never takes a bounce above 0.3.
-- A surface changing size in place takes `resize`: Calm 300 ms bounce 0, Balanced 260 / 0.1, Playful 220 / 0.3, Quick 160 / 0. Forward and back use the same spring.
+- Every surface move uses one token, `surface` (Calm 240 ms bounce 0, Balanced 240 / 0.1, Playful 220 / 0.2, Quick 160 / 0): a sheet or modal opening and closing, a sheet growing a step, a sheet morphing into a screen. The same pace everywhere in the product; forward and back the same spring; `small`, `medium` and `large` are never used for navigation.
 - Every new element enters on its own, visibly. It mounts at opacity 0 and arrives with opacity, blur (`blur`), travel (`enter.travel`: 10, 12, 16, 6 px) and scale (`enterScale`); opacity and blur on a curve, position and scale on the small spring; several one `stagger` apart, in reading order.
-- Inside navigation an entrance starts at `enterAfter` (0.3) of the surface's duration and lasts `enter.duration` (420, 300, 260, 180 ms) or what is left until 400 ms, whichever is shorter; never under 180 ms (halve the gap first); its position and scale ride a spring of 0.75 x that time, bounce at most 0.3, so the tail fits too. Outside navigation it keeps its full duration and the small spring.
+- Inside navigation every new element, the hero included, takes a slot from the kit's `enterSlots`: it starts at `enterAfter` (0.3) of the surface's duration and lasts `enter.duration` (420, 300, 260, 180 ms) or what is left until 400 ms, whichever is shorter; never under 180 ms (halve the gap first); its position and scale ride a spring of 0.75 x that time, bounce at most 0.3, so the tail fits too. Outside navigation it keeps its full duration and the small spring.
 - A mask, an edge or a neighbour uncovering an element is not an entrance. A mask only hides what has no room yet, always with a soft edge; the entrance still plays behind it. `references/masks-and-lists.md`.
 - An exit starts on the frame of the tap: `exitFactor` of the time, `exitTravel` of the distance. Never a hold and then a short fade.
 - Content of a surface that arrives as a whole (the rows of a sheet sliding in) rides in with it; a screen reveals once, by big units, never on scroll.
@@ -137,12 +137,12 @@ Two rows added when a sheet goes to its next step (balanced):
 <motion.div animate={{ height }}>{step === 2 && <Rows />}</motion.div>
 
 // After: the sheet grows on its spring; each row enters on its own, in the room that opened
-<motion.div animate={{ height }} transition={resize /* 260 ms, bounce 0.1 */}>
+<motion.div animate={{ height }} transition={surface /* 240 ms, bounce 0.1 */}>
   {rows.map((r, i) => (
     <motion.div key={r.id}
       initial={{ opacity: 0, y: 12, scale: 0.96, filter: "blur(4px)" }}
       animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      transition={{ default: { ...spring.small, delay: 0.078 + i * 0.06 }, opacity: { duration: 0.3, delay: 0.078 + i * 0.06 } }} />
+      transition={{ default: { ...spring.small, delay: 0.072 + i * 0.06 }, opacity: { duration: 0.3, delay: 0.072 + i * 0.06 } }} />
   ))}
 </motion.div>
 ```
@@ -166,7 +166,8 @@ Search your code for each of these before reporting:
 | An element that mounts in this change without `initial` at `opacity: 0` | The entrance recipe |
 | A new element shown only by `clip-path`, a mask, `overflow: hidden` or a parent's height | Keep the mask, add the entrance |
 | Entrance travel below the `enter` token | The token |
-| A navigation spring over 300 ms at bounce 0, a surface with bounce over 0.3, or anything still moving 400 ms after the tap | `resize`, and the entrance arithmetic in `references/navigation.md` |
+| A surface on any spring but `surface()`, or anything still moving 400 ms after the tap | `surface()` and `enterSlots()` from the kit |
+| Your own component for a text swap, an icon swap, a press or an entrance | The kit's `SwapText`, `SwapIcon`, `Press`, `Enter` |
 | An exit with a delay, or one shorter than 100 ms after holding at full opacity | Fade from the first frame |
 | A duration, bounce or distance that is in no token, or a literal for one personality | Read it from `tokens.json` by key |
 | Opacity, color or blur on a spring with bounce | A curve |
