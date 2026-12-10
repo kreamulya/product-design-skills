@@ -217,7 +217,8 @@ export function Press({ dark = false, disabled, onPress, ariaLabel, style, child
 }
 
 /** Playful only: an entrance that arrives a little wide and flat and wobbles tall. Spread it on
- *  a motion element that is not text (a tile, a card, an icon button). Empty in other moods. */
+ *  a motion element that is not text (a tile, a card, an icon button). Empty in other moods.
+ *  Never inside navigation: it wobbles past the 400 ms ceiling. */
 export function useSquash() {
   const k = useKit();
   if (k.name !== "playful" || k.reduced) return { initial: {}, animate: {}, transition: {} };

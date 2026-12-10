@@ -11,7 +11,7 @@
 | One word changing inside a line | `<SwapText inline>` |
 | Two unrelated icons in one place | `<SwapIcon state>` |
 | A button | `<Press dark onPress>` |
-| Playful squash on a tile, card or icon button | `useSquash()` |
+| Playful squash on a tile, card or icon button, outside navigation only | `useSquash()` |
 | A loader | `<Spinner>` |
 | Any other number | `useKit().p` (the mood's tokens), `spring(size)`, `curve(ms)` |
 
@@ -40,7 +40,7 @@ function Sheet({ mood }: { mood: MoodName }) {
 
 - The surface animates its measured height on `surface()`: height is allowed here, a surface resizing is one of the named exceptions.
 - Rows with no surface of their own sit behind a soft-edged mask tied to the same height value. The mask only hides what has no room yet; `Enter` still plays.
-- Going back, every `Enter` leaves from the tap and the sheet starts closing on the same frame.
+- Going back, every `Enter` leaves from the tap and the sheet starts closing on the same frame. This is the rule for a step back; "contents stay until the edge reaches them" is for a list group folding, not for navigation.
 - A still copy used only for measuring is `aria-hidden` and `inert`.
 
 ## An element that comes out from behind the main one
@@ -55,7 +55,7 @@ It starts under the main element and travels to its place; `Enter` fades it over
 
 ## A kept element that changes pose
 
-A tile that tilts, a picture that moves and grows, a row that shifts: it rides the surface's own spring, `k.surface()`, so it lands with the surface. In Playful that gives it the surface's swing.
+A tile that tilts, a picture that moves and grows, a row that shifts: it rides the surface's own spring, `k.surface()`, so it lands with the surface. In Playful that gives it the surface's swing; several kept elements share that one spring and one start, so they still land together. When the surface itself is edge to edge (`surface(true)`), they ride that flat value too.
 
 ## An icon that changes
 

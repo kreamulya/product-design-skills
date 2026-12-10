@@ -21,15 +21,18 @@ A spring's duration is where it looks finished, not where it stops. A 360 ms spr
 
 - The same token for a sheet opening, closing, growing a step, morphing into a screen, and for a modal or card. A surface in one product always moves at one pace; a sheet that opens slower than it grows is a bug.
 - A surface that ends edge to edge: `surface(true)`, bounce 0.
-- Back, close, dismiss: the same spring. It is the same move reversed.
+- Back (a sheet shrinking to its previous step, a screen morphing back): the same spring, bounce included. It is the same move reversed.
+- Close or dismiss (the surface leaves the screen): the same token at bounce 0, `surface(true)`. An exit never bounces.
+- Tab pills and selection indicators that move during navigation use `surface(true)` too, not the medium spring.
 - Never another token because it seems to fit, never a number built with `min()`.
 
 ## Entrances inside navigation
 
 Use `enterSlots(mood, count)` from `kit.tsx`; it does this arithmetic:
 
-1. The first new element starts at `enterAfter` (0.3) of the surface token's duration after the tap, whether or not its room was already there: one queue for everything new, in reading order.
-2. Each next one starts one `stagger` later, in reading order.
+1. The first new element starts at `enterAfter` (0.3) of the surface token's duration after the tap, whether or not its room was already there: one queue for everything new.
+2. Each next one starts one `stagger` later. Order: reading order (top to bottom, left to right). Only where the surface grows over places that have no room yet, take the order its opening edge reaches them, so nothing enters into room that does not exist.
+   Lines that belong to one item (a title and its price, an icon and its label) share one slot: a slot is a unit the eye reads as one, not every text node. Past about six slots, group further.
 3. Each lasts `enter.duration`, or what is left until 400 ms, whichever is shorter.
 4. If less than `enterMin` (180 ms) is left for the last one, halve the gap and count again, as often as needed.
 5. Opacity and blur run on a curve over that time. Position and scale ride a spring of `enterSpring` (0.75) x that time, with the small spring's bounce capped at 0.3: a spring rests after its duration, and the token's own small spring started this late would still be moving past 400 ms.
@@ -38,7 +41,11 @@ The hero is part of the queue. Nothing waits for the surface to land: an open sh
 
 ## Replaced text
 
-Swaps on the tap with the `swap` token; it is done long before the ceiling.
+Swaps on the tap with the kit's `SwapText`. It moves on the mood's small spring, which is allowed here: the text travels only a few px (`textTravel`), so it is within 1 px of its end long before the ceiling.
+
+## Playful squash
+
+`useSquash` wobbles for longer than 400 ms, so it is never used inside navigation. There Playful swings through `Enter`'s spring and the surface's bounce only. Squash is for what arrives outside navigation: a toast, a success mark, an item added to a list, a hero on a first load.
 
 ## A whole screen opening, and morphs
 
