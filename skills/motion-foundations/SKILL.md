@@ -26,6 +26,15 @@ People rarely notice good motion. They notice that a product feels fast, physica
 
 ## Rules
 
+### The pass, in order (each step leaves something written)
+
+1. Direction: the brief from motion-director.
+2. The table: every element, its fate, its entrance or exit (rule 1).
+3. The numbers: the product's personality from `references/tokens.json`. With a mood switch, read by key; never hard-code one personality.
+4. The build: each row of the table from its recipe in `references/recipes.md`.
+5. The search: every line of the table in "Done when", run against your own code.
+6. The review: slowed down, then spammed (rule 6).
+
 ### 1. Decide whether it moves
 
 Before writing any motion, walk the whole screen and list every element that can change: appears, leaves, moves, resizes, swaps its content, changes state (enabled, selected, valid, loading), or loops while waiting. Write it as a table, one row per element down to the smallest (an icon, a second line, a chip, a back button), with four columns: the element; its fate in this change (kept, replaced, new, gone); its entrance or exit (which properties, from where, when it starts); and why. Every row marked new must name an entrance of its own, and every row marked gone an exit; "revealed by the mask", "uncovered by the edge" and "comes out from under the button" are not entrances. Then build the list, not just the part you were asked about. Anything on the list that changes without motion is a bug unless the table below says instant. Removals count as much as entrances: a cleared list, a deleted row, an old screen fading out.
@@ -80,8 +89,12 @@ The same element moves differently in different products. Pick one base setting 
 - Things come from their cause, always. Anything a trigger opens (menu, popover, select, tooltip, a dialog from a button) scales from the side or corner that touches its trigger: set the transform origin there, never leave it at the center. A toast or sheet grows from the edge it is anchored to. Nothing starts from scale 0.
 - A spring overshoots only where there is room. A surface that ends edge to edge (a sheet growing into a full screen) moves at bounce 0 in every setting, or the swing shows a strip of what is behind it; its content swings instead. A part inside a track or bar (a knob, a slider thumb, an indicator) never passes its edge either: its position moves at bounce 0 and its shape takes the swing (motion-springs).
 - Popovers and menus open with a small scale plus a gentle clip-path resize, so they grow out of the button without their text visibly shrinking. They close with one fade and a slight shrink.
-- Every element that is new has its own appear animation, however small. New means it was not on screen before this change: a row, an icon, a line of text, a chip or a button added by a step change, a morph or a state change on a surface that is already there. It fades in (opacity always; blur too on text and icons) with a small move or scale of its kind (text by `textTravel`, an element by its relative travel or the enter scale), starting when its room exists and ending inside the budget of the change. Sliding out from behind a mask, an edge or another element is not an appearance: the eye sees a thing being uncovered, not arriving, and small elements in a morph are exactly where this gets skipped. The one case with no entrance of its own is content that belongs to a surface arriving as a whole (the rows of a sheet as the sheet slides in): it rides in with that surface.
-- A screen reveals once, when it opens. The old one only fades out, fast; the new one never moves as a whole. Navigation is a passage, not a moment to watch: switching tabs, changing a page or morphing one screen into another must finish, counted from the tap to the last unit at rest (the old screen's fade, the gaps between units and the move itself), within the morph ceiling (token `duration.morphMax`, 400 ms) in every personality. A personality decides how that time is spent (curve, gap, travel), never how long it is; Quick stays shorter on its own. When the units and gaps do not fit, shorten the gaps and the move; a Calm tab switch that takes 800 ms is a bug. Its big units on the first screen cascade top to bottom, one gap apart, on one clock. Inside a surface that grows (a sheet rising, a panel opening from one edge) the order follows the opening edge instead: what the edge reaches first appears first, so nothing shows before its room exists. A unit is the biggest meaningful group: a section of text, or a whole grid or list of similar cards, which arrives together. Never line by line on a page of text, never card by card in a grid: that is too much. Every unit reveals with the same motion, whatever it holds (a section of text, a card, a tile with a live component), so every screen of the product opens the same way. What is inside a unit arrives with it: its own entrance animations do not run on open, or the unit rises while its content animates inside it. Content below the fold is simply there; scrolling never triggers appear animations.
+- Every new element enters on its own, visibly. New means it was not on screen before this change: a row, an icon, a line, a chip or a button added by a step change, a morph or a state change. It mounts at opacity 0 and arrives with all four: opacity, blur (token `blur`), travel (`enter.travel`: Calm 10 px, Balanced 12, Playful 16, Quick 6) and scale (`enterScale`); opacity and blur over `enter.duration` (420, 300, 260, 180 ms), position and scale on the small spring; several enter one `stagger` apart, in reading order. Recipe: `references/recipes.md`, "A new element".
+- A mask, an edge or a neighbour uncovering an element is not an entrance. The mask only hides what has no room yet; the entrance still plays behind it. Small elements in a morph are where this gets skipped.
+- A new element starts when its room exists (`enterAfter`, 0.4 of the surface's spring, after the tap) and may land after the surface: the ceiling below binds the surface and what is kept, not the entrances of what is new.
+- On exit it starts fading on the frame of the tap, over `exitFactor` of the time, travelling `exitTravel` of the distance. Never a delay and then a short fade: it holds, then blinks out.
+- The one case with no entrance of its own: content of a surface that arrives as a whole (the rows of a sheet as the sheet slides in) rides in with it.
+- A screen reveals once, when it opens. The old one only fades out, fast; the new one never moves as a whole. Navigation is a passage, not a moment to watch: switching tabs, changing a page or morphing one screen into another must finish, counted from the tap to the surface and everything kept at rest (the old screen's fade, the gaps between units and the move itself; new elements may still be finishing their entrance, rule above), within the morph ceiling (token `duration.morphMax`, 400 ms) in every personality. A personality decides how that time is spent (curve, gap, travel), never how long it is; Quick stays shorter on its own. When the units and gaps do not fit, shorten the gaps and the move; a Calm tab switch that takes 800 ms is a bug. Its big units on the first screen cascade top to bottom, one gap apart, on one clock. Inside a surface that grows (a sheet rising, a panel opening from one edge) the order follows the opening edge instead: what the edge reaches first appears first, so nothing shows before its room exists. A unit is the biggest meaningful group: a section of text, or a whole grid or list of similar cards, which arrives together. Never line by line on a page of text, never card by card in a grid: that is too much. Every unit reveals with the same motion, whatever it holds (a section of text, a card, a tile with a live component), so every screen of the product opens the same way. What is inside a unit arrives with it: its own entrance animations do not run on open, or the unit rises while its content animates inside it. Content below the fold is simply there; scrolling never triggers appear animations.
 
 ### 4. Text, numbers and icons
 
@@ -120,33 +133,22 @@ How each platform reads the numbers (CSS, Motion, Reanimated, SwiftUI): `referen
 
 ## Before and after
 
-A dropdown, as agents usually write it, and as it should be (balanced):
+Two rows added when a sheet goes to its next step (balanced):
 
-```css
-/* Before: one curve for everything, grows from nothing, animates layout */
-.menu { transition: all 300ms ease-in-out; transform: scale(0); }
-.menu.open { transform: scale(1); }
+```tsx
+// Before: the sheet grows and the rows are simply there; the edge uncovers them
+<motion.div animate={{ height }}>{step === 2 && <Rows />}</motion.div>
 
-/* After: grows from its button's corner (small scale plus a gentle clip, so text barely shrinks), quick in, quicker out, interruptible */
-.menu {
-  opacity: 0;
-  transform: scale(0.96);
-  transform-origin: top left;                 /* its trigger's corner */
-  clip-path: inset(0 15% 15% 0 round 12px);   /* a gentle resize, 10 to 20 percent */
-  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
-              clip-path 140ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.menu.open {
-  opacity: 1;
-  transform: scale(1);
-  clip-path: inset(0 0 0 0 round 12px);
-  transition-duration: 200ms;               /* enter slower than exit */
-}
-/* The shadow goes on a wrapper as filter: drop-shadow(), so the clip does not cut it. */
+// After: the sheet grows on its spring; each row enters on its own, in the room that opened
+<motion.div animate={{ height }} transition={spring.medium}>
+  {rows.map((r, i) => (
+    <motion.div key={r.id}
+      initial={{ opacity: 0, y: 12, scale: 0.96, filter: "blur(4px)" }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      transition={{ default: { ...spring.small, delay: 0.16 + i * 0.06 }, opacity: { duration: 0.3, delay: 0.16 + i * 0.06 } }} />
+  ))}
+</motion.div>
 ```
-
-If this menu is opened all day (a command menu), delete the open animation entirely and keep only a fast fade on close.
 
 ## Done when
 
@@ -159,6 +161,18 @@ If this menu is opened all day (a command menu), delete the open animation entir
 - Reduced motion keeps fades and press feedback and drops the rest.
 - It was reviewed slowed down (a quarter speed or slower) and spam-clicked.
 - In Playful, every element that moves or resizes on its own visibly swings or squashes as it lands; any that lands flat is not done. Elements that only follow a change (fanning out, making room) land together, flat.
+
+Search your code for each of these before reporting:
+
+| Found | Replace with |
+|---|---|
+| An element that mounts in this change without `initial` at `opacity: 0` | The entrance recipe |
+| A new element shown only by `clip-path`, a mask, `overflow: hidden` or a parent's height | Keep the mask, add the entrance |
+| Entrance travel or duration below the `enter` token | The token |
+| An exit with a delay, or one shorter than 100 ms after holding at full opacity | Fade from the first frame |
+| A duration, bounce or distance that is in no token, or a literal for one personality | Read it from `tokens.json` by key |
+| Opacity, color or blur on a spring with bounce | A curve |
+| `mode="wait"` on a swap | Both in one grid cell |
 
 ## Common mistakes
 
