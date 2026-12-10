@@ -73,7 +73,8 @@ const k = kit(mood);
 const r = k.p.resize;                                            // token `resize`: at rest inside the 400 ms ceiling
 const surface = { type: "spring", visualDuration: r.duration / 1000, bounce: touchesEdges ? 0 : r.bounce } as const;
 const roomAt = (r.duration / 1000) * tokens.enterAfter;          // the first row starts here; the next one a stagger later
-// each row lasts min(enter.duration, morphMax - its start); under enterMin, halve the gap (references/navigation.md)
+// each row: left = min(enter.duration, morphMax - its start); under enterMin, halve the gap (references/navigation.md)
+// pass `left` to Enter: opacity and blur over left; y and scale on { visualDuration: left * tokens.enterSpring, bounce: min(small.bounce, 0.3) }
 
 <motion.div style={{ height }} /* measured, animated on `surface` */>
   <Header />
