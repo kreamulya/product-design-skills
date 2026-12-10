@@ -70,10 +70,8 @@ A sheet going from step 1 to step 2 opens room for two rows. The surface moves o
 
 ```tsx
 const k = kit(mood);
-const size = fits(k.p.spring.large.duration) ? "large" : fits(k.p.spring.medium.duration) ? "medium" : "small";
-const surface = k.spring(size, touchesEdges ? 0 : undefined);  // bounce 0 only if it ends edge to edge; a floating sheet keeps the base bounce
+const surface = k.spring("small", touchesEdges ? 0 : undefined); // token `resize`: a surface resizing in place always takes the small spring
 const roomAt = surface.visualDuration * tokens.enterAfter;       // when the room is open enough to enter
-// fits = (ms) => ms <= tokens.duration.morphMax: step down a spring token until it fits; never min() a new number
 
 <motion.div style={{ height }} /* measured, animated on `surface` */>
   <Header />
@@ -88,6 +86,7 @@ const roomAt = surface.visualDuration * tokens.enterAfter;       // when the roo
 
 - Order: reading order, top to bottom, unless the opening edge clearly reaches them the other way and they are not text.
 - If the rows have no surface of their own, keep them inside the open room with a soft-edged mask on the same spring. The mask only hides what has no room yet; the `Enter` still plays.
+- The surface takes the small spring in every personality (360, 300, 260, 200 ms): growing taller is a passage, and Quick must look quick. Never pick a larger token because it still fits under `duration.morphMax`.
 - The surface lands within `duration.morphMax`. The rows start before it lands and may finish after it: their entrance is what the user came for. Text replaced in the same change is timed like a new element.
 - An icon inside a row rides in with its row; it needs its own entrance only when it arrives alone.
 - The way back: every row starts its exit on the tap, and the mask still follows the closing edge. The surface starts closing on the same frame, so the room never stands empty and open.
@@ -112,25 +111,41 @@ The exit fades over the whole trip back. Never hold it opaque and cut it at the 
 
 ## Text replaced in place
 
-Old and new share one grid cell; both are on screen for a moment. Never `mode="wait"`.
+A title, a paragraph, a button label. Old and new share one grid cell and are both on screen for a moment; never `mode="wait"`. The values are exact (token `swap`), scaled by the personality's `durationScale`.
 
 ```tsx
-<span style={{ display: "grid" }}>
-  <AnimatePresence initial={false}>
-    <motion.span
-      key={text}
-      style={{ gridArea: "1 / 1" }}
-      initial={{ opacity: 0, y: k.p.textTravel * dir, filter: `blur(${k.p.blur * 0.018}em)` }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0em)", transition: k.curve(k.enterMs) }}
-      exit={{ opacity: 0, y: -k.p.textTravel * dir, filter: `blur(${k.p.blur * 0.018}em)`, transition: k.curve(k.exitMs) }}
-    >
-      {text}
-    </motion.span>
-  </AnimatePresence>
-</span>
+function Swap({ mood, text, dir = 1, heading = false }: SwapProps) {
+  const k = kit(mood);
+  const ms = (base: number) => base * k.p.durationScale;
+  const travel = k.p.textTravel * (heading ? tokens.swap.headingTravel : 1);
+  const blur = `blur(${(k.p.blur * 0.018).toFixed(3)}em)`;      // in em: scales with the type
+  return (
+    <span style={{ display: "grid" }}>
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={text}
+          style={{ gridArea: "1 / 1" }}
+          initial={{ opacity: 0, y: travel * dir, filter: blur }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0em)" }}
+          exit={{ opacity: 0, y: -travel * dir, filter: blur, transition: k.curve(ms(tokens.swap.out)) }}
+          transition={{
+            y: k.spring("small", Math.min(k.p.spring.small.bounce, tokens.swap.bounceMax)),
+            opacity: k.curve(ms(tokens.swap.in)),
+            filter: k.curve(ms(tokens.swap.blur)),
+          }}
+        >
+          {text}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
 ```
 
-`dir` is 1 going forward and -1 going back, so the way back is the way in reversed.
+- Balanced: the new line rises 5 px (a heading 10) on the 300 ms spring, opacity 200 ms, blur 0.072 em clearing in 220 ms; the old one leaves 5 px up in 150 ms.
+- `dir` is 1 going forward and -1 going back, so the way back is the way in reversed.
+- Title, paragraph and button label of one step swap on the tap; the paragraph starts half a `stagger` after the title. No other delay.
+- If the two texts differ in height, the cell takes the taller one or the box resizes on the surface's spring; the text itself never scales.
 
 ## Press
 
