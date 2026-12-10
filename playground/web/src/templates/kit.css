@@ -1,0 +1,59 @@
+/* The phone UI kit: one small set of fake-UI elements shared by every template screen.
+   Every template stylesheet takes its colours, sizes and radii from the variables below; nothing
+   in a template picks its own grey, its own button height or its own text size. To change how an
+   element looks on every screen, change it here.
+
+   INK (text and icons)
+     --k-ink      main text, titles, icons in buttons
+     --k-ink-2    secondary text: body copy under a title, quiet labels
+     --k-ink-3    tertiary text: second line of a row, captions, placeholders
+   SURFACES
+     white        the screen, sheets, cards that carry a ring (--surface / --float from stage.css)
+     --k-fill     the one grey fill: round buttons, icon circles, fields, grey cards, a grey screen
+     --k-fill-2   the same fill under the pointer
+     --k-line     a divider between rows (always an inset shadow, never a border)
+   TEXT (size / line, weight from --w-*)
+     --k-title    screen title, left aligned          32 / 38, heading
+     --k-nav      nav bar title, sheet title          17, heading
+     --k-row      row title, amount, task title       17 (tasks 18), strong
+     --k-sub      second line of a row                14.5, body, ink-3
+     --k-body     paragraph                           16 / 23, body, ink-2
+     --k-caption  field label, group label            13 to 15, strong, ink-3
+   CONTROLS
+     primary button    black pill, --k-btn tall, 16 px strong: the one main action of a screen
+     secondary button  white pill with --surface, same height when it stands in for a primary
+     small pill        --k-btn-sm tall, 13 to 14 px: Undo, Retry, Clear all
+     round button      --k-round circle on --k-fill, 20 px icon: back, close, filter (white on a grey screen)
+     floating button   --k-fab circle, black, --float shadow
+     icon circle       --k-circle on --k-fill, --k-icon icon at 60% opacity: the leading icon of a row
+     field             --k-field tall, --k-r-field, on --k-fill; white with a ring when focused
+     checkbox / radio  26 px (22 in a card), ring from --control; filled #202020 when on
+   SHAPE
+     --k-r-card   grey cards and white panels
+     --k-r-row    a row that is its own card
+     --k-r-field  fields and segmented controls
+     --k-pad      side padding of a screen
+   SPACING: one scale, and the step is chosen by how closely two things belong together (proximity).
+   Every gap, margin and padding in a template is one of these, never a number picked by eye.
+     --s-1   4   two lines of one item: a row's title and its second line
+     --s-2   8   parts of one control: an icon and its label, a field and its label
+     --s-3  12   an item's icon and its text; siblings in a tight set: option cards, stacked cards
+     --s-4  16   inside a card or a field; a title and the text that explains it
+     --s-5  20   the screen's side padding; a text block and the control it leads to
+     --s-6  24   between groups: a title block and the list under it, a list and the next group
+     --s-8  32   between sections of a screen
+     --s-10 40, --s-12 48   around a hero: the big amount, the top of a screen under the status bar */
+.ph {
+  --w-heading: 600; --w-strong: 500; --w-body: 400;
+  --k-ink: #202020; --k-ink-2: #6b6b6b; --k-ink-3: #8d8d8d;
+  --k-fill: #f4f4f4; --k-fill-2: #ececec; --k-line: #ececec;
+  --k-title: 32px; --k-nav: 17px; --k-row: 17px; --k-sub: 14.5px; --k-body: 16px; --k-caption: 13px;
+  --k-btn: 56px; --k-btn-sm: 34px; --k-round: 44px; --k-fab: 58px; --k-circle: 46px; --k-icon: 22px; --k-field: 52px;
+  --k-r-card: 24px; --k-r-row: 20px; --k-r-field: 16px; --k-pad: 20px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+  color: var(--k-ink);
+}
+/* weights: three steps and nothing between or above; never 700 or the browser's default bold */
+.ph :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--w-heading); }
+.ph :is(b, strong) { font-weight: var(--w-strong); }
+.ph .fd__btn { font-weight: var(--w-strong); }

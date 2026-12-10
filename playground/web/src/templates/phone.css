@@ -1,0 +1,12 @@
+/* the phone frame shared by every template */
+/* the page sees only the scaled box; the phone inside keeps its real 402 x 874 layout */
+.ph-fit { width: calc(402px * var(--ph-scale)); height: calc(874px * var(--ph-scale)); flex: none; }
+.ph { --ph-top: 62px; --ph-bottom: 16px; position: relative; isolation: isolate; width: 402px; height: 874px; border-radius: 56px; background: #fff; color: #202020; box-shadow: 0 0 0 1px rgba(0,0,0,.07); overflow: clip; font-size: 16px; line-height: 1.35; user-select: none; -webkit-user-select: none; }
+.ph--dark { background: #0b0b0c; color: #fff; }
+.ph__screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: clip; }
+.ph__status { position: absolute; left: 0; right: 0; top: 0; height: 59px; z-index: 40; display: grid; grid-template-columns: 1fr 126px 1fr; align-items: center; padding: 0 10px; pointer-events: none; color: inherit; }
+.ph__ear { display: flex; justify-content: center; padding-top: 1px; }
+.ph__time { font-size: 17px; font-weight: var(--w-heading); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; padding-left: 8px; }
+/* no camera island is drawn (Dima, 10 Dec); this only keeps the gap between the two ears */
+.ph__island { width: 126px; height: 37px; }
+.ph__icons { display: inline-flex; align-items: center; gap: 6px; padding-right: 6px; }

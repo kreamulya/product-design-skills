@@ -1,0 +1,31 @@
+{
+  "section": "motion",
+  "foundations": [
+    "motion-director",
+    "motion-foundations",
+    "motion-easing",
+    "motion-timing",
+    "motion-springs",
+    "motion-interruption",
+    "motion-feedback",
+    "motion-icons",
+    "motion-text",
+    "motion-presence",
+    "motion-groups"
+  ],
+  "templates": [
+    "ai-thinking-state",
+    "skeleton-to-content",
+    "money-sent-confirmation",
+    "number-ticker",
+    "onboarding-step-transition",
+    "bottom-sheet",
+    "toast-with-undo",
+    "optimistic-list-update",
+    "tab-indicator",
+    "press-feedback",
+    "error-and-recover",
+    "empty-state-reveal"
+  ],
+  "review": "review-motion"
+}

@@ -1,0 +1,120 @@
+/* Moments C: tab bar, error and recover, empty state. Each is a full phone screen. */
+
+.tmc__title { margin: 0; font-size: var(--k-title); line-height: 38px; font-weight: var(--w-heading); letter-spacing: -0.02em; }
+
+/* ---------- tab bar */
+.tmc__tabs-screen { background: #fff; }
+.tmc__tab-content { position: absolute; inset: 0; overflow: clip; }
+.tmc__units { display: flex; flex-direction: column; gap: var(--s-5); padding: calc(var(--ph-top) + 48px) var(--k-pad) 140px; }
+.tmc__unit { min-width: 0; }
+.tmc__hero { border-radius: var(--k-r-card); background: var(--k-fill); padding: var(--s-6) var(--s-6) var(--s-6); display: grid; gap: var(--s-2); }
+.tmc__hero-kicker { font-size: 14px; color: var(--k-ink-3); }
+.tmc__hero-amount { font-size: 38px; line-height: 1.1; font-weight: var(--w-heading); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tmc__pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.tmc__small-card { border-radius: var(--k-r-card); background: var(--k-fill); padding: var(--s-4); display: grid; gap: var(--s-6); }
+.tmc__small-card span { font-size: 13px; color: var(--k-ink-3); }
+.tmc__small-card b { font-size: 20px; font-weight: var(--w-heading); font-variant-numeric: tabular-nums; }
+.tmc__tx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.tmc__tx { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; }
+.tmc__tx-icon { width: var(--k-circle); height: var(--k-circle); border-radius: 50%; background: var(--k-fill); display: grid; place-items: center; flex-shrink: 0; color: var(--k-ink); }
+.tmc__tx-icon .fd__icon { width: 22px; height: 22px; opacity: 0.6; }
+.tmc__tx-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.tmc__tx-text b { font-weight: var(--w-strong); font-size: var(--k-row); }
+.tmc__tx-text small { font-size: var(--k-sub); color: var(--k-ink-3); }
+.tmc__tx-amount { font-size: var(--k-row); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+.tmc__tx-amount.is-plus { color: var(--k-ink); }
+.tmc__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.tmc__tile { aspect-ratio: 1 / 1.1; border-radius: var(--k-r-card); padding: var(--s-4); display: flex; align-items: flex-end; font-size: 15px; font-weight: var(--w-strong); }
+.tmc__who { display: grid; justify-items: center; gap: 2px; padding-top: var(--s-5); text-align: center; }
+.tmc__who b { font-size: 22px; font-weight: var(--w-heading); letter-spacing: -0.01em; margin-top: var(--s-3); }
+.tmc__who small { font-size: 14px; color: var(--k-ink-3); }
+.tmc__avatar { width: 84px; height: 84px; border-radius: 50%; background: #efefef; display: grid; place-items: center; font-weight: var(--w-heading); font-size: 26px; color: var(--k-ink-2); }
+.tmc__group { display: grid; gap: var(--s-2); }
+.tmc__group-title { margin: 0; padding-left: var(--s-1); font-size: 13px; font-weight: var(--w-strong); color: var(--k-ink-3); }
+.tmc__group-list { list-style: none; margin: 0; padding: 0 var(--s-4); background: var(--k-fill); border-radius: var(--k-r-card); }
+.tmc__group-row { display: flex; align-items: center; gap: var(--s-3); height: 56px; font-size: var(--k-row); }
+.tmc__group-row + .tmc__group-row { box-shadow: inset 0 1px 0 var(--k-line); }
+.tmc__group-icon { width: 20px; height: 20px; color: var(--k-ink); }
+.tmc__group-label { flex: 1; min-width: 0; }
+.tmc__group-value { font-size: 15px; color: var(--k-ink-3); }
+.tmc__group-chev { width: 18px; height: 18px; color: #b2b2b2; }
+
+/* the floating bar: a white pill above the content, plus a round search button beside it */
+.tmc__dock { position: absolute; left: 16px; right: 16px; bottom: calc(var(--ph-bottom) - 6px); z-index: 5; display: flex; justify-content: center; }
+.tmc__dock::before { content: ""; position: absolute; left: -16px; right: -16px; bottom: -40px; height: 150px; z-index: -1; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 70%); pointer-events: none; }
+/* the pill always sits under every icon, including the one it is leaving */
+.tmc__tabbar { position: relative; isolation: isolate; width: 272px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: var(--s-1); background: #fff; border-radius: 999px; box-shadow: var(--float); }
+/* tabs are not buttons: no press background, no tint; the pill and the color are the feedback */
+.tmc__tab { position: relative; font: inherit; border: 0; background: transparent; height: 50px; border-radius: 999px; display: grid; place-items: center; cursor: pointer; color: var(--k-ink-3); -webkit-tap-highlight-color: transparent; }
+.tmc__tab:focus-visible { outline: 2px solid #111; outline-offset: -2px; }
+.tmc__tab-pill { z-index: 0; }
+.tmc__tab-fill { position: absolute; inset: 0; display: block; background: #efefef; border-radius: 999px; }
+.tmc__tab-icon { position: relative; z-index: 1; display: grid; }
+.tmc__tab-icon .fd__icon { width: 22px; height: 22px; }
+
+/* ---------- shared bits */
+.tmc__nav { display: grid; grid-template-columns: var(--k-round) 1fr var(--k-round); align-items: center; padding: calc(var(--ph-top) + 6px) var(--k-pad) var(--s-2); }
+.tmc__nav-title { text-align: center; font-size: var(--k-nav); font-weight: var(--w-heading); }
+.fd__btn.tmc__round { width: var(--k-round); height: var(--k-round); padding: 0; border-radius: 999px; background: var(--k-fill); color: var(--k-ink); }
+.tmc__round-spacer { width: var(--k-round); }
+.fd__btn.tmc__pill-btn { border-radius: 999px; height: 44px; padding: 0 var(--s-5); }
+.fd__btn.tmc__pill-btn--quiet { height: var(--k-btn-sm); padding: 0 var(--s-4); background: var(--k-fill); color: var(--k-ink); font-size: 14px; }
+.fd__btn .fd__btn-tint { border-radius: inherit; }
+
+/* ---------- error and recover */
+.tmc__form-screen { background: #fff; }
+.tmc__form { display: grid; gap: var(--s-4); padding: var(--s-5) var(--k-pad) 0; }
+.tmc__f { display: grid; gap: var(--s-2); min-width: 0; }
+.tmc__f-label { font-size: 13px; font-weight: var(--w-strong); color: var(--k-ink-2); padding-left: var(--s-1); }
+.tmc__field { display: flex; align-items: center; gap: var(--s-2); height: var(--k-field); padding: 0 var(--s-4); border-radius: var(--k-r-field); background: var(--k-fill); box-shadow: 0 0 0 1.5px transparent; transition-property: box-shadow, background-color; transition-timing-function: ease-out; }
+.tmc__field:focus-within { background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(0, 0, 0, 0.06); }
+.tmc__field.is-error { background: #fff; box-shadow: 0 0 0 1px #e5484d, 0 0 0 4px rgba(229,72,77,.12); }
+.tmc__field.is-success { background: #fff; box-shadow: 0 0 0 1px #16a34a, 0 0 0 4px rgba(22,163,74,.12); }
+.tmc__field input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; font: inherit; font-size: var(--k-row); color: var(--k-ink); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.tmc__field-end { width: 20px; height: 20px; display: grid; flex-shrink: 0; }
+.tmc__field-end > * { grid-area: 1 / 1; }
+.tmc__row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
+/* reserved slot: the error never pushes the fields below */
+.tmc__error-slot { height: 18px; margin-top: -8px; padding-left: var(--s-1); }
+.tmc__error { display: inline-flex; align-items: center; gap: var(--s-2); font-size: 13px; color: #e5484d; }
+.tmc__form-foot { margin-top: auto; padding: 0 var(--k-pad) calc(var(--ph-bottom) + 10px); display: grid; gap: var(--s-4); }
+.tmc__mode { display: grid; }
+/* full width and as tall as a field: a real control on this form, not a small chip */
+.tmc__seg.fd__seg { display: grid; grid-template-columns: 1fr 1fr; height: var(--k-field); border-radius: var(--k-r-field); padding: var(--s-1); background: var(--k-fill); }
+.tmc__seg .fd__seg-item { font-size: 15px; border-radius: 12px; padding: 0; }
+.tmc__seg .fd__seg-fill { border-radius: 12px; }
+.fd__btn.tmc__cta { width: 100%; height: var(--k-btn); border-radius: 999px; font-size: 16px; }
+/* validation keeps its colour: saved is green, the field error red; the change fades */
+.fd__btn.tmc__cta { transition: background-color 260ms ease-out; }
+.fd__btn.tmc__cta.is-success { background: #16a34a; }
+.tmc__pay-row { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); }
+.tmc__pay-icon { display: grid; width: 18px; height: 18px; }
+.tmc__pay-icon .fd__swap { width: 18px; height: 18px; }
+.tmc__pay-text { white-space: nowrap; }
+.tmc__pay-item { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+
+/* ---------- empty state (tasks) */
+.tmc__tasks-screen { background: #fff; }
+.tmc__tasks-head { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--ph-top) + 48px) var(--k-pad) var(--s-3); }
+.tmc__dim { display: inline-flex; }
+/* list and empty state share one cell, so neither pushes the other around */
+.tmc__tasks-body { flex: 1; min-height: 0; display: grid; padding: 0 var(--k-pad); }
+.tmc__tasks-body > * { grid-area: 1 / 1; }
+.tmc__task-list { position: relative; align-self: start; list-style: none; margin: 0; padding: 0; display: grid; }
+.tmc__task { display: flex; align-items: flex-start; gap: var(--s-4); padding: var(--s-4) 0; background: #fff; }
+.tmc__task + .tmc__task { box-shadow: inset 0 1px 0 var(--k-line); }
+.tmc__task-check { width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: var(--control); flex-shrink: 0; margin-top: 0; }
+.tmc__task-text { display: grid; gap: var(--s-1); min-width: 0; }
+.tmc__task-text span { font-size: 18px; line-height: 24px; }
+.tmc__task-text small { font-size: 15px; }
+.tmc__empty { align-self: center; display: grid; justify-items: center; text-align: center; gap: var(--s-2); margin-top: -60px; }
+.tmc__art { position: relative; width: 84px; height: 84px; margin-bottom: var(--s-2); display: grid; place-items: center; }
+.tmc__art-bg { position: absolute; inset: 0; border-radius: 50%; background: var(--k-fill); }
+.tmc__art-icon { position: relative; display: grid; color: var(--k-ink-3); }
+.tmc__art-icon svg { width: 34px; height: 34px; }
+.tmc__empty h5 { margin: 0; font-size: 20px; font-weight: var(--w-heading); line-height: 1.2; }
+.tmc__empty p { margin: 0 0 var(--s-3); font-size: var(--k-body); line-height: 23px; color: var(--k-ink-2); max-width: 240px; }
+.tmc__hint { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.tmc__fab-wrap { position: absolute; right: 20px; bottom: calc(var(--ph-bottom) + 14px); z-index: 5; display: inline-flex; }
+.fd__btn.tmc__fab { width: var(--k-fab); height: var(--k-fab); padding: 0; border-radius: 999px; box-shadow: var(--float); }
+.fd__btn.tmc__fab .fd__icon { width: 24px; height: 24px; }

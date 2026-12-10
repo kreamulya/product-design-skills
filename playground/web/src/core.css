@@ -1,0 +1,135 @@
+/* Core: a quiet document. One 608 px column, Inter, two text colors (#202020, #646464), headings at
+   20 / 16 / 14 px medium; demos sit in light grey cards (radius 20, no border or shadow). */
+.core { overflow-y: auto; overflow-x: hidden; color: #202020; font-size: 16px; line-height: 26px; }
+.core__doc { width: 640px; max-width: calc(100% - 64px); margin: 0 auto; padding: 48px 0 140px; }
+.core__doc h1, .core__doc h2, .core__doc h3, .core__doc p { margin: 0; }
+.core__doc h1 { font-size: 36px; line-height: 42px; font-weight: 600; letter-spacing: -0.02em; }
+.core__doc h2 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; margin-top: 136px; }
+.core__doc h3 { font-size: 18px; line-height: 26px; font-weight: 600; margin-top: 104px; }
+/* the first block of a part sits closer to the part's heading and intro than blocks do to each other */
+.core__doc h2 + h3, .core__doc h2 + p + h3, .core__doc h2 + p + div h3, .core__doc section:has(> h2) + section h3 { margin-top: 64px; }
+.core__doc p { color: #646464; margin-top: 12px; }
+.core__doc h3 + p { margin-top: 6px; }
+
+.core__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.core__lead { margin-top: 16px !important; font-size: 18px; line-height: 28px; }
+
+/* example cards are wider than the text column, centered on it; a mood's curve card keeps the column's width */
+.core__frame { --w: min(960px, calc(100vw - 64px)); width: var(--w); margin: 28px 0 0 calc((100% - var(--w)) / 2); position: relative; background: #f9f9f9; border-radius: 24px; }
+/* Play floats in the corner and pushes nothing; the card's padding keeps the content clear of it */
+.core__play.fd__btn { position: absolute; top: 16px; right: 16px; z-index: 2; width: 36px; height: 36px; padding: 0; border-radius: 18px; }
+
+/* every example card has the same height, whatever its layout */
+.core__lanes { display: grid; grid-auto-rows: minmax(0, 1fr); height: 560px; padding: 64px 40px; }
+/* one row per mood, stacked, so the same action lines up and the eye compares straight down */
+/* the card is wider than the text and centered on it: --in is how far the text column starts inside the card's padding.
+   The label column takes that width, so the squares start on the same line as the headings and text, and end on it too */
+.core__lanes { --in: max(88px, calc((var(--w) - 640px) / 2 - 40px)); }
+.core__lane { display: grid; grid-template-columns: var(--in) minmax(0, 1fr); align-items: center; min-width: 0; min-height: 0; }
+.core__lanes--rows .core__lane { padding-right: max(0px, calc((var(--w) - 640px) / 2 - 40px)); }
+.core__lane + .core__lane { border-top: 1px solid rgba(0, 0, 0, 0.05); }
+.core__lane-name { font-size: 15px; color: #646464; }
+.core__lane-stage { height: 100%; position: relative; }
+.core__lane-center { height: 100%; display: flex; align-items: center; }
+.core__track { height: 100%; display: flex; align-items: center; }
+/* a middle grey; no shadow */
+.core__square { width: 72px; height: 72px; border-radius: 18px; background: #7c7c7c; flex-shrink: 0; }
+.core__square--md { width: 52px; height: 52px; border-radius: 14px; }
+.core__square--press { border: 0; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+.core__group { height: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.core__track--center { justify-content: center; }
+/* the stage spans the row; the label sits over its left end and pushes nothing */
+.core__lanes--rows-center .core__lane { grid-template-columns: minmax(0, 1fr); position: relative; }
+.core__lanes--rows-center .core__lane-name { position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 1; }
+/* four side by side; the name sits 32 px above its square, and the pair is centered in the card */
+.core__lanes--cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.core__lanes--cols .core__lane { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.core__lanes--cols .core__lane + .core__lane { border-top: 0; }
+.core__lanes--cols .core__lane-name { margin-bottom: 32px; }
+/* as tall as the square, so the name keeps its place while the square is away; lifted by half the
+   name's height and gap, so the square itself is in the middle of the card */
+.core__lanes--cols .core__lane-stage { width: 100%; height: 72px; margin-bottom: 58px; }
+.core__lanes--cols .core__lane-center { justify-content: center; }
+.core__loader .fd__icon { width: 44px; height: 44px; }
+
+/* a mood's curve */
+.core__curve { width: 100%; margin-left: 0; margin-top: 24px; padding: 0 32px; }
+.core__graph { display: block; width: 100%; height: auto; overflow: visible; }
+.core__graph-axis { stroke: rgba(0, 0, 0, 0.08); stroke-width: 1; }
+.core__graph-target { stroke: rgba(0, 0, 0, 0.14); stroke-width: 1; stroke-dasharray: 3 5; }
+.core__graph-dot { fill: #7c7c7c; }
+.core__graph-line { fill: none; stroke: #202020; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+/* spacing by proximity: a heading, its text and its card are one group, close together (24 to 28 px);
+   groups stand far apart (104 px before a block, 136 px before a new part of the page) */
+
+/* a table of real numbers */
+/* as wide as the text; a table that needs more room scrolls sideways inside its card */
+.core__table { width: 100%; margin-left: 0; padding: 10px 0; overflow-x: auto; overscroll-behavior-x: contain; }
+.core__table table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.core__table th, .core__table td { padding: 12px 28px 12px 4px; text-align: right; font-weight: 400; color: #202020; white-space: nowrap; }
+/* the first column stays put while the rest scrolls under it; a soft fade on its right edge, never a hard cut */
+.core__table th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; color: #646464; padding-left: 28px; background: #f9f9f9; }
+.core__table th:first-child::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 28px; background: linear-gradient(to right, #f9f9f9, rgba(249, 249, 249, 0)); pointer-events: none; }
+.core__table thead th { color: #8d8d8d; }
+.core__table tbody tr { border-top: 1px solid rgba(0, 0, 0, 0.05); }
+.core__doc p + p { margin-top: 10px; }
+
+/* the director: a decision map. Fixed size, every node placed by number (MAP in Core.tsx) */
+.core__director { padding: 20px 28px 36px; }
+.core__director { display: flex; flex-direction: column; align-items: center; }
+.core__cases { display: grid; margin-top: 36px; justify-content: center; }
+.core__case { grid-area: 1 / 1; }
+.core__map { position: relative; width: 780px; height: 850px; }
+.core__map-lines { position: absolute; inset: 0; overflow: visible; }
+.core__map-lines path { fill: none; stroke: #e6e6e6; stroke-width: 2; stroke-linecap: round; }
+.core__screens { position: absolute; top: 0; left: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; gap: 16px; }
+.core__screens > div { display: grid; gap: 10px; justify-items: center; font-size: 13px; line-height: 18px; color: #8d8d8d; white-space: nowrap; }
+.core__arrow { color: #b0b0b0; font-size: 18px; line-height: 330px; width: 10px; text-align: center; }
+.core__wire { width: 164px; height: 330px; padding: 20px 16px; display: flex; flex-direction: column; gap: 9px; background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.core__wire i, .core__wire b, .core__wire em, .core__wire u { display: block; background: #ececec; border-radius: 4px; flex-shrink: 0; }
+.core__wire > i { height: 8px; }
+.core__wire-head { display: flex; align-items: center; justify-content: space-between; height: 16px; margin-bottom: 2px; flex-shrink: 0; }
+.core__wire-bar { width: 40%; height: 8px; }
+.core__wire-gear { width: 16px; height: 16px; fill: #d6d6d6; }
+.core__wire .core__wire-gear.is-hot { fill: #7c7c7c; background: none; }
+.core__wire-gear .core__wire-gear-hole { fill: #fff; }
+.core__wire-row { display: flex; gap: 8px; align-items: center; padding: 6px; margin: 0 -6px; border-radius: 10px; }
+.core__wire-row b { width: 32px; height: 32px; border-radius: 8px; }
+.core__wire-row span { flex: 1; display: grid; gap: 6px; }
+.core__wire-row span i { height: 7px; }
+.core__wire-row span i + i { width: 60%; }
+/* what the two screens share, or what is tapped, is drawn darker */
+.core__wire-row.is-hot b, .core__wire-row.is-hot span i:first-child, .core__wire .is-hot { background: #7c7c7c; }
+.core__wire .core__wire-row.is-hot { background: #f6f6f6; }
+.core__wire-hero { height: 104px; border-radius: 12px !important; }
+.core__wire-title { height: 10px !important; width: 70%; margin: 4px 0; }
+.core__wire-avatar { width: 40px; height: 40px; border-radius: 50% !important; align-self: center; margin-bottom: 4px; }
+.core__wire em { height: 22px; border-radius: 8px; background: #f3f3f3; }
+.core__wire u { height: 24px; border-radius: 12px; margin-top: auto; background: #dcdcdc; }
+/* a question: a white pill on the spine, as wide as its text. The outer ring in the card's colour
+   keeps every line a few pixels clear of the pill it leads to */
+.core__q { position: absolute; transform: translate(-50%, -50%); height: 42px; padding: 0 20px; display: grid; place-items: center; background: #fff; border-radius: 13px; box-shadow: 0 0 0 1.5px #e9e9e9, 0 0 0 8px #f9f9f9; font-size: 15px; line-height: 20px; color: #202020; white-space: nowrap; }
+/* yes and no: a dot on the line, green or red on the route, pale off it, with the same clear ring */
+.core__mark { position: absolute; transform: translate(-50%, -50%); display: block; width: 12px; height: 12px; border-radius: 50%; background: #e2e2e2; box-shadow: 0 0 0 6px #f9f9f9; }
+/* a result: a pale grey pill; the one the route reaches turns black */
+.core__end { position: absolute; transform: translate(-50%, -50%); height: 42px; padding: 0 20px; display: flex; align-items: center; border-radius: 13px; background: #f0f0f0; box-shadow: 0 0 0 7px #f9f9f9; font-size: 15px; font-weight: 500; color: #b0b0b0; }
+/* what the route never reaches */
+.core__map .is-off > .core__q { color: #b9b9b9; background: #fcfcfc; }
+
+/* morph vs transition: two wireframe phones on one Play */
+.core__vs { padding: 56px 28px 40px; }
+.core__vs-pair { display: flex; justify-content: center; gap: 72px; }
+.core__vs-pair > div { display: grid; gap: 14px; justify-items: center; font-size: 15px; color: #646464; }
+.core__ph { position: relative; width: 168px; height: 364px; background: #fff; border-radius: 26px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06); overflow: hidden; }
+.core__ph i, .core__ph b, .core__ph u { position: absolute; display: block; background: #ececec; }
+.core__ph-bar { left: 16px; top: 24px; width: 56px; height: 9px; border-radius: 4.5px; }
+.core__ph-row { position: absolute; left: 0; right: 0; height: 40px; }
+.core__ph-row b { left: 16px; top: 0; width: 40px; height: 40px; border-radius: 10px; }
+.core__ph-row i { left: 66px; top: 8px; width: 70px; height: 9px; border-radius: 4.5px; }
+.core__ph-row u { left: 66px; top: 24px; width: 44px; height: 8px; border-radius: 4px; }
+/* the picture and the title of the tapped item: darker, they are what both screens share */
+.core__ph .core__ph-keep { background: #7c7c7c; }
+.core__ph-line { left: 16px; height: 8px; border-radius: 4px; }
+.core__ph-lines { position: absolute; inset: 0; }
+@media (max-width: 1320px) { .core__map { zoom: 0.74; } }
+@media (max-width: 720px) { .core__map { zoom: 0.38; } .core__vs-pair { gap: 20px; zoom: 0.8; } }

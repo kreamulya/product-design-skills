@@ -1,0 +1,393 @@
+/* The house look: white page, Inter, two text colors, light grey cards, navigation on top. */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; color: #202020; -webkit-font-smoothing: antialiased; }
+
+.pg { display: flex; flex-direction: column; height: 100%; }
+.pg__top { flex-shrink: 0; height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 32px; }
+/* the logo: the bolt (22 px), the word "zipzap" at the bolt's scale (it is wiped away after a moment) and the
+   skill's name, a step smaller and lighter than the word, on the word's baseline (16.65 px under the top).
+   The word's letters leave one by one; nothing is masked or clipped. */
+.pg__logo { display: inline-flex; align-items: flex-start; justify-self: start; height: 22px; }
+.pg__logo svg { display: block; fill: #202020; }
+.pg__logo-mark { height: 22px; width: auto; flex-shrink: 0; }
+.pg__logo-word { display: block; flex-shrink: 0; height: 23px; }
+/* the letters keep their places while the word's room closes behind them: the row never shrinks or wraps */
+.pg__logo-letters { display: flex; width: 67.8px; }
+.pg__logo-letters svg { display: block; flex: none; height: 22.44px; overflow: visible; }
+.pg__logo-name { margin: 1.2px 0 0 6px; font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: #202020; white-space: nowrap; }
+/* gliding pill tabs (top bar, Core speed switch): the pill sits under every label */
+.pills { position: relative; display: flex; gap: 4px; isolation: isolate; }
+.pills__item { position: relative; font: inherit; font-size: 14px; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #8d8d8d; cursor: pointer; transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
+.pills__item.is-active { color: #202020; }
+@media (hover: hover) and (pointer: fine) { .pills__item:hover { color: #202020; } }
+.pills__pill { z-index: 0; border-radius: 6px; background: rgba(0, 0, 0, 0.063); }
+.pills__label { position: relative; z-index: 1; }
+.pills--sm .pills__item { font-size: 13px; height: 28px; padding: 0 10px; font-variant-numeric: tabular-nums; }
+.pg__page { display: flex; }
+.pg__page > * { flex: 1; min-width: 0; }
+.pg__controls { justify-self: end; display: flex; align-items: center; gap: 4px; }
+.pg__ctl.fd__btn { height: 32px; padding: 0 10px; font-size: 14px; font-weight: 400; color: #202020; gap: 6px; }
+.pg__ctl.is-open { background: rgba(0, 0, 0, 0.04); }
+@media (hover: hover) and (pointer: fine) { .pg__ctl.fd__btn:hover { background: rgba(0, 0, 0, 0.04); } }
+.pg__ctl-dim { color: #8d8d8d; }
+.pg__ctl-val { font-variant-numeric: tabular-nums; }
+.pg__ctl.is-slowed .pg__ctl-val { color: #c2410c; }
+.pg__chev { display: inline-flex; color: #8d8d8d; }
+.pg__menu { position: relative; }
+.pg__menu-panel { position: absolute; top: 38px; right: 0; width: 180px; z-index: 50; filter: drop-shadow(0 0 0.5px rgba(0,0,0,.25)) drop-shadow(0 4px 14px rgba(0,0,0,.05)); }
+.fd__popover-item.pg__menu-item { display: flex; align-items: center; justify-content: space-between; }
+.pg__main { flex: 1; min-height: 0; display: flex; }
+.pg__main > * { flex: 1; min-width: 0; }
+/* Showcase: side nav on the left, the page scrolls on its own beside it */
+.pg__shell { position: relative; display: flex; min-height: 0; }
+.pg__shell > .pg__page { flex: 1; min-width: 0; }
+/* the side nav floats over the left margin: the page stays centered in the window, not in what is left of it */
+.pg__side { position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: 220px; display: flex; }
+/* the same column on every page that shows tiles (Showcase with its side nav, Playground without one) */
+.pg__shell .pg__page .fd { padding-left: 236px; padding-right: 236px; }
+.pg__shell .pg__page .fd__head, .pg__shell .pg__page .fd__grid { max-width: 1040px; }
+@media (max-width: 1240px) { .pg__shell .pg__page .fd { padding-right: 32px; } }
+.side__scroll { flex: 1; overflow-y: auto; padding: 48px 8px 48px 24px; display: flex; flex-direction: column; gap: 16px; }
+.side__group { position: relative; display: flex; flex-direction: column; }
+.side__label, .side__item { position: relative; font: inherit; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.side__label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500; height: 32px; padding: 0 8px 0 10px; color: #202020; }
+.side__chev { display: inline-flex; color: #8d8d8d; }
+/* the guide line runs under the label; the tiles sit to its right */
+.side__list { position: relative; display: flex; flex-direction: column; gap: 2px; margin: 4px 0 0 10px; padding-left: 12px; }
+.side__list::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 1px; background: #e6e6e6; }
+.side__item { font-size: 14px; height: 32px; padding: 0 10px; color: #646464; transition: color 200ms ease; isolation: isolate; }
+.side__item.is-active { color: #202020; }
+@media (hover: hover) and (pointer: fine) { .side__item:hover { color: #202020; } .side__label:hover { background: rgba(0, 0, 0, 0.03); } }
+.side__pill { position: absolute; inset: 0; z-index: -1; border-radius: 6px; background: rgba(0, 0, 0, 0.05); }
+.side__text { position: relative; }
+/* Core: the article keeps its centered column; its wide cards stop short of the nav, and the nav goes
+   when the text column itself would reach it */
+.pg__side--core + .pg__page .core__frame { --w: max(640px, min(960px, calc(100vw - 472px))); }
+@media (max-width: 1120px) { .pg__side--core { display: none; } .pg__side--core + .pg__page .core__frame { --w: min(960px, calc(100vw - 64px)); } }
+@media (max-width: 860px) { .pg__side { display: none; } .pg__shell .pg__page .fd { padding-left: 32px; } }
+
+/* Stage */
+.pg__stage { display: grid; place-items: center; overflow: hidden; }
+.pg__phone {
+  width: 320px;
+  height: 660px;
+  max-height: calc(100vh - 120px);
+  border-radius: 44px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 60px rgba(0, 0, 0, 0.08);
+  padding: 72px 24px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.pg__phone::before { /* quiet status bar */
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  margin-left: -48px;
+  border-radius: 13px;
+  background: #111;
+}
+.pg__ghost { height: 12px; border-radius: 6px; background: #f0f0f0; margin-bottom: 10px; }
+.pg__center { display: grid; place-items: center; height: 100%; padding-bottom: 80px; }
+.pg__bubble { align-self: end; justify-self: end; max-width: 80%; background: #f2f2f2; border-radius: 18px; padding: 10px 14px; font-size: 15px; margin-bottom: 16px; }
+
+/* Timeline */
+.pg__timeline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px 18px;
+  background: #f6f6f6;
+  border-top: 1px solid #e0e0e0;
+}
+.pg__play {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+  fill: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.pg__time { font-size: 13px; font-variant-numeric: tabular-nums; color: #555; width: 52px; flex-shrink: 0; }
+.pg__track {
+  position: relative;
+  flex: 1;
+  height: 36px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.pg__track::before { /* rail */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17px;
+  height: 2px;
+  border-radius: 1px;
+  background: #dcdcdc;
+}
+.pg__progress { position: absolute; left: 0; top: 17px; height: 2px; border-radius: 1px; background: #111; }
+.pg__head {
+  position: absolute;
+  top: 11px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #111, 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.pg__tick { position: absolute; bottom: -4px; transform: translateX(-50%); font-size: 10px; color: #9a9a9a; font-variant-numeric: tabular-nums; }
+.pg__tick:first-child { transform: none; }
+.pg__tick:nth-last-of-type(1) { transform: translateX(-100%); }
+.pg__marker {
+  position: absolute;
+  top: -6px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 500;
+  color: #555;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pg__marker::after { /* notch on the rail */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  width: 1px;
+  height: 10px;
+  background: #bdbdbd;
+}
+
+/* Demo button (plain press, not a skill) */
+.pg__send {
+  font: inherit;
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 26px;
+  background: #111;
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+
+/* ---------- Foundations gallery */
+.fd { overflow-y: auto; padding: 0 32px 72px; }
+/* sticky: the personality switch stays in reach while scrolling */
+/* page title: scrolls with the page, starts at the same height as the Core title */
+.fd__head { max-width: 1200px; margin: 0 auto 32px; padding-top: 48px; }
+.fd__head h1 { font-size: 36px; line-height: 42px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.fd__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+@media (max-width: 760px) { .fd__grid { grid-template-columns: 1fr; } }
+.fd__tile { background: #f9f9f9; border-radius: 20px; display: flex; flex-direction: column; min-height: 440px; overflow: clip; }
+.fd__icon { width: 20px; height: 20px; display: block; }
+.fd__icon--sm { width: 16px; height: 16px; }
+
+.fd__tile-head { position: relative; }
+/* Edges are shadows, never borders: a 0-blur ring outside the box, so it blends with the element's
+   own soft shadow and adds nothing to its size. Three levels, used everywhere in Foundations and Templates:
+   --ring: the hairline alone (dividers of a surface from the card it lies on);
+   --surface: the hairline plus a 1 to 2 px lift (buttons, inputs, cards, rows, checkboxes);
+   --float: the hairline plus three soft layers (toasts, popovers, sheets, anything above the page). */
+:root {
+  --ring: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --surface: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --float: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 10px rgba(0, 0, 0, 0.03), 0 12px 28px rgba(0, 0, 0, 0.02);
+  /* an empty checkbox or radio is white and often lies on a white screen, where the 6% hairline disappears: its ring is darker */
+  --control: 0 0 0 1px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --fill: rgba(0, 0, 0, 0.05); /* a quiet grey fill: tracks, tertiary buttons */
+}
+.fd button { -webkit-tap-highlight-color: transparent; }
+.fd__tile-head { display: flex; align-items: center; gap: 10px; padding: 22px 24px 0 24px; min-height: 44px; }
+.fd__tile-title { font-size: 15px; font-weight: 400; color: #202020; flex: 1; }
+.fd__tile-hint { font-size: 14px; color: #8d8d8d; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd__tile-stage { flex: 1; display: grid; place-items: center; padding: 28px; position: relative; }
+
+.fd__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.fd__stack { display: grid; gap: 14px; justify-items: center; }
+.fd__stack--full { width: 100%; grid-template-columns: minmax(0, 1fr); }
+.fd__amount-fit { display: flex; justify-content: center; width: 100%; min-width: 0; }
+.fd__stack--left { justify-items: start; width: 100%; max-width: 260px; }
+.fd__label { font-size: 14px; color: #333; }
+
+/* buttons */
+.fd__btn { font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 10px; height: 36px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; -webkit-tap-highlight-color: transparent; transition: background-color 150ms ease, box-shadow 150ms ease, color 150ms ease; }
+.fd__btn--primary { background: #111; color: #fff; }
+.fd__btn--secondary { background: #fff; color: #202020; box-shadow: var(--surface); }
+.fd__btn--ghost { background: transparent; color: #6b6b6b; height: 28px; padding: 0 8px; font-size: 12px; }
+.fd__btn--icon { width: 36px; padding: 0; background: #fff; color: #202020; box-shadow: var(--surface); }
+.fd__btn--wide { min-width: 120px; }
+.fd__btn:disabled { background: #f1f1f1; color: #b5b5b5; box-shadow: none; cursor: not-allowed; }
+/* Becoming enabled (or disabled) is a state change, not feedback: a slower, soft colour change,
+   so a grey button does not flip to black in one blink. */
+.fd__btn--primary, .fd__btn--secondary { transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1), color 280ms cubic-bezier(0.2, 0, 0, 1), box-shadow 280ms cubic-bezier(0.2, 0, 0, 1); }
+.fd__btn.is-liked { color: #e5484d; }
+@media (hover: hover) and (pointer: fine) {
+  .fd__btn--primary:not(:disabled):hover { background: #2a2a2a; }
+  .fd__btn--secondary:not(:disabled):hover, .fd__btn--icon:not(:disabled):hover { background: #f6f6f6; }
+  .fd__btn--ghost:hover { color: #111; }
+}
+/* Press color: a tint layer driven by Motion (fast in, slow out), see PressButton */
+.fd__btn { position: relative; }
+.fd__btn-tint { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
+.fd__btn--primary .fd__btn-tint { background: rgba(255,255,255,.2); }
+.fd__btn--secondary .fd__btn-tint, .fd__btn--icon .fd__btn-tint, .fd__btn--ghost .fd__btn-tint { background: rgba(0,0,0,.09); }
+.fd__btn-label { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.fd__btn:focus-visible { outline: 2px solid #202020; outline-offset: 2px; }
+
+/* icon swap: both states share one cell, so nothing shifts */
+.fd__swap { display: inline-grid; place-items: center; width: 20px; height: 20px; }
+.fd__swap-item { grid-area: 1 / 1; display: inline-flex; }
+
+/* toggles */
+.fd__switch { width: 48px; height: 28px; border-radius: 14px; border: 0; padding: 3px; background: rgba(0, 0, 0, 0.1); cursor: pointer; display: flex; transition: background-color 150ms ease; }
+.fd__switch.is-on { background: #202020; }
+.fd__switch-slot { position: relative; width: 22px; height: 22px; display: block; flex: none; }
+/* a capsule: its radius is half its height, so stretching its width keeps the ends round */
+.fd__switch-knob { position: absolute; left: 50%; top: 0; height: 22px; width: 22px; border-radius: 11px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.12); display: block; }
+.fd__check { width: 28px; height: 28px; border-radius: 9px; border: 0; background: #fff; box-shadow: var(--control); display: grid; place-items: center; cursor: pointer; padding: 0; transition: background-color 150ms ease, box-shadow 150ms ease; }
+.fd__check.is-on { background: #202020; box-shadow: 0 0 0 1px #202020; }
+
+/* segmented */
+.fd__seg { position: relative; isolation: isolate; display: inline-flex; background: var(--fill); border-radius: 11px; padding: 3px; }
+.fd__seg-item { position: relative; font: inherit; font-size: 13px; font-weight: 500; border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; cursor: pointer; color: #6b6b6b; transition: color 150ms ease; }
+.fd__seg-item.is-active { color: #111; }
+/* the selection pill always sits under every label, including the one it is leaving */
+.fd__seg-indicator { z-index: 0; }
+.fd__seg-fill { position: absolute; inset: 0; display: block; background: #fff; border-radius: 8px; box-shadow: var(--surface); }
+.fd__seg-label { position: relative; z-index: 1; }
+/* tabs are not buttons: no press background, the moving pill is the feedback */
+
+/* text */
+.fd__text { position: relative; display: grid; gap: 14px; justify-items: start; width: 280px; min-height: 190px; align-content: center; }
+.fd__measure { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; pointer-events: none; }
+.fd__headline { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin: 0; }
+.fd__line { display: block; }
+.fd__body { margin: 0 0 10px; color: #6b6b6b; font-size: 14px; line-height: 21px; }
+.fd__status { font-size: 14px; color: #333; width: 140px; }
+.fd__swap-word { position: relative; display: inline-grid; justify-items: start; vertical-align: bottom; }
+.fd__swap-text { grid-area: 1 / 1; display: inline-block; white-space: pre; }
+.fd__swap-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; }
+/* no overflow mask: digits fade and blur before they travel far */
+.fd__number { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; display: flex; }
+.fd__digit { display: inline-block; }
+.fd__digit-cell { display: inline-grid; }
+.fd__digit-cell > * { grid-area: 1 / 1; display: inline-block; }
+
+/* word roll */
+.fd__roll-line { font-size: 26px; white-space: nowrap; }
+.fd__roll { position: relative; display: inline-grid; justify-items: start; vertical-align: bottom; }
+.fd__roll-word { grid-area: 1 / 1; display: inline-block; white-space: pre; }
+.fd__char { display: inline-block; white-space: pre; }
+
+/* amount input: the overlay sets the width, the transparent input sits on top of it */
+.fd__amount { flex-shrink: 0; display: flex; align-items: baseline; justify-content: center; font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.fd__amount-currency { color: #b5b5b5; transition: color 150ms ease; margin-right: 2px; }
+.fd__amount-currency.is-filled { color: #111; }
+.fd__amount-field { position: relative; display: inline-block; }
+.fd__amount-chars { display: inline-flex; min-width: 0.62em; white-space: pre; font-kerning: none; font-variant-ligatures: none; }
+.fd__amount-input { position: absolute; left: 0; top: 0; width: calc(100% + 8px); height: 100%; padding: 0; margin: 0; border: 0; outline: none; background: transparent; font: inherit; letter-spacing: inherit; font-variant-numeric: inherit; font-kerning: none; font-variant-ligatures: none; color: transparent; caret-color: #111; }
+.fd__amount-input::placeholder { color: #b5b5b5; }
+.fd__input.fd__input--note { width: 220px; }
+
+/* counter: tabular figures, so only the whole number moves */
+.fd__counter-row { display: flex; justify-content: center; width: 260px; }
+.fd__counter { display: inline-block; font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* list */
+/* a fixed box anchored at the top: rows add from the top and grow downward, the box never resizes or recenters */
+.fd__list { list-style: none; margin: 0; padding: 0; width: 240px; display: flex; flex-direction: column; position: absolute; top: 36px; left: 50%; translate: -50% 0; height: 264px; }
+.fd__list-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 10px; padding: 9px 10px 9px 12px; font-size: 14px; }
+.fd__list-x { border: 0; background: transparent; color: #9a9a9a; cursor: pointer; padding: 2px; display: grid; border-radius: 6px; }
+@media (hover: hover) and (pointer: fine) { .fd__list-x:hover { color: #111; background: #eaeaea; } }
+
+/* popover, tooltips, toast */
+/* the button and its open menu together sit in the middle of the tile */
+.fd__popover-wrap { position: relative; align-self: start; justify-self: center; margin-top: 92px; }
+.fd__popover { position: absolute; top: 46px; left: 0; width: 180px; z-index: 2; filter: drop-shadow(0 0 0.5px rgba(0,0,0,.25)) drop-shadow(0 4px 14px rgba(0,0,0,.05)); }
+.fd__popover-body { position: relative; background: #fff; border-radius: 12px; padding: 6px; }
+.fd__popover-hl { position: absolute; left: 6px; right: 6px; top: 0; border-radius: 8px; background: var(--fill); pointer-events: none; }
+.fd__popover-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; color: inherit; background: transparent; border: 0; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.fd__popover-item { position: relative; }
+.fd__popover-item:active { color: #000; }
+.fd__tip-anchor { position: relative; display: inline-flex; }
+.fd__tips { position: relative; }
+.fd__tips .fd__tip { left: 0; }
+.fd__tip { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; background: #111; color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none; }
+/* the button sits in the middle of the tile; toasts still come up from the bottom, above everything */
+.fd__toast-wrap { display: grid; place-content: center; width: 100%; height: 100%; }
+.fd__toasts { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.fd__toast { pointer-events: auto; will-change: transform; overflow: visible; }
+/* bridges the gap above each toast, so hovering between fanned-out toasts keeps the stack open */
+.fd__toast::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; }
+.fd__toast-veil { position: absolute; inset: 0; border-radius: inherit; background: #fff; pointer-events: none; }
+.fd__toast-text { flex: 1; }
+.fd__toast { position: absolute; bottom: 20px; left: 50%; margin-left: -120px; width: 240px; background: #fff; color: #202020; font-size: 14px; font-weight: 500; padding: 8px 8px 8px 14px; border-radius: 12px; display: flex; gap: 12px; align-items: center; white-space: nowrap; box-shadow: var(--float); }
+.fd__toast-undo { font: inherit; font-size: 13px; font-weight: 500; color: #202020; background: var(--fill); border: 0; border-radius: 8px; padding: 5px 10px; cursor: pointer; transition: background-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .fd__toast-undo:hover { background: rgba(0, 0, 0, 0.09); } }
+/* a tucked toast is white like the one in front of it, so the veil that sets it back is a light grey */
+.fd__toast-veil { background: #f3f3f3 !important; }
+
+/* drag */
+.fd__drag-area { width: 260px; display: flex; flex-direction: column; }
+
+.fd__drag-card { width: 100%; box-sizing: border-box; padding: 14px 18px; border-radius: 14px; background: #fff; box-shadow: var(--surface); cursor: grab; user-select: none; display: grid; gap: 3px; }
+.fd__drag-card:active { cursor: grabbing; }
+.fd__drag-title { font-size: 15px; font-weight: 600; line-height: 20px; }
+.fd__drag-sub { font-size: 13px; line-height: 18px; color: #8a8a8a; }
+
+/* error */
+.fd__input { font: inherit; font-size: 14px; width: 100%; height: 36px; border-radius: 10px; border: 0; background: #fff; box-shadow: var(--surface); padding: 0 12px; outline: none; transition: box-shadow 150ms ease; }
+.fd__input:focus { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(0, 0, 0, 0.06); }
+.fd__input.is-error { box-shadow: 0 0 0 1px #e5484d, 0 0 0 4px rgba(229, 72, 77, 0.12); }
+.fd__error-slot { height: 18px; margin-top: -8px; }
+.fd__error { font-size: 12.5px; color: #e5484d; display: inline-block; }
+
+/* templates page: moments need more room than single elements */
+.fd__section + .fd__section .fd__head { padding-top: 96px; }
+.fd--templates .fd__tile { min-height: 0; }
+.fd--templates .fd__tile-stage { padding: 24px 24px 56px; }
+
+/* loader: the wrapper spins, the icon inside stays still */
+.fd__spinner { display: inline-flex; transform-origin: center; }
+
+/* Surfaces that sit straight on the grey card are white with a hairline, never grey on grey. */
+.fd__tile :is(.fd__list-row, .tma__composer, .tma__recipient, .tmb__phone, .tmb__card-row, .tmb__exp:not(.is-error), .tmc__app, .tmc__rows, .tmc__goal, .tmc__art-bg) {
+  background: #fff;
+  box-shadow: var(--surface);
+}
+
+/* demo controls pinned to the bottom of a tile, centered: they never move when the content grows */
+.fd__controls { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; gap: 8px; }
+.fd__controls .fd__btn { height: 36px; }
+.fd__list-li { list-style: none; }
+/* the row spacing lives inside the measured box, so an opening row grows from exactly 0 */
+.fd__list-li > div, .fd__drag-slot > div { padding: 3px 0; }
+
+/* morphing. Open card spacing by proximity: avatar and name close (they are one person), name
+   and its subline tight, the details a clear step away from the identity, their rows evenly apart. */
+.fd__morph-card { font: inherit; text-align: left; border: 0; cursor: pointer; background: #fff; box-shadow: var(--surface); width: 272px; padding: 12px 14px 12px 12px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; color: #202020; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.fd__morph-card.is-open { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 28px 20px 20px; }
+.fd__morph-avatar { width: 40px; height: 40px; background: #efefef; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #646464; }
+.fd__morph-card.is-open .fd__morph-avatar { width: 72px; height: 72px; font-size: 18px; margin-bottom: 14px; }
+.fd__morph-text { display: grid; gap: 2px; }
+.fd__morph-name { font-size: 15px; font-weight: 600; justify-self: start; }
+.fd__morph-card.is-open .fd__morph-text { gap: 4px; justify-items: center; }
+.fd__morph-card.is-open .fd__morph-name { font-size: 20px; justify-self: center; }
+.fd__morph-sub { font-size: 13px; color: #8d8d8d; }
+.fd__morph-more { display: grid; gap: 12px; width: 100%; margin-top: 24px; padding-top: 18px; box-shadow: inset 0 1px 0 #f0f0f0; }
+.fd__morph-line { display: flex; justify-content: space-between; font-size: 13px; color: #8d8d8d; }
+.fd__morph-line b { font-weight: 500; color: #202020; }

@@ -1,0 +1,27 @@
+{
+  "name": "zipzap-product-design-skills",
+  "owner": {
+    "name": "Zipzap",
+    "url": "https://zipzap.design"
+  },
+  "metadata": {
+    "description": "Product design skills that teach coding agents how product UI should move.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "product-design-skills",
+      "description": "Motion skills that teach coding agents how product UI should move: direction first, then the foundations (personality, easing, timing, springs, interruption). CSS, React (Motion) and React Native.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/motion-director",
+        "./skills/motion-foundations",
+        "./skills/motion-easing",
+        "./skills/motion-timing",
+        "./skills/motion-springs",
+        "./skills/motion-interruption"
+      ]
+    }
+  ]
+}

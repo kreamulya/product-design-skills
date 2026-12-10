@@ -1,0 +1,151 @@
+/* Playground: the wallet flow exercise */
+
+.ex__screen { background: #f2f2f2; }
+.ex__base { position: absolute; inset: 0; display: grid; place-items: center; }
+.ex__open { font: inherit; font-size: 16px; font-weight: 600; height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: #111; color: #fff; cursor: pointer; }
+.ex__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.28); z-index: 1; }
+
+/* the surface: a floating sheet with side margins, or the whole screen */
+.ex__surface { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; background: #fff; padding: 22px 20px 20px; display: flex; flex-direction: column; overflow: hidden; }
+.ex__surface.is-full { left: 0; right: 0; top: 0; bottom: 0; padding: calc(var(--ph-top) + 4px) 24px 24px; }
+
+.ex__hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; background: #f5f5f5; overflow: hidden; }
+.ex__card { position: absolute; left: 50%; border-radius: 18px; }
+.ex__card--0 { bottom: 102px; height: 40px; width: 200px; margin-left: -100px; background: #e0e0e0; }
+.ex__card--1 { bottom: 82px; height: 40px; width: 228px; margin-left: -114px; background: #c8c8c8; }
+.ex__card--2 { bottom: -60px; height: 160px; width: 256px; margin-left: -128px; background: #202020; }
+.ex__card-dot { position: absolute; left: 20px; top: 20px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.22); }
+.ex__card-pill { position: absolute; right: 20px; top: 30px; width: 96px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.22); }
+
+.ex__bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.ex__bar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.ex__round.ex__ghost { background: transparent; color: #202020; }
+.ex__sheet-title { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.ex__round { font: inherit; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f2f2f2; color: #646464; display: grid; place-items: center; cursor: pointer; flex: none; }
+.ex__round .fd__icon { width: 18px; height: 18px; }
+/* a fixed width on the center line: the sheet it shrinks back into is narrower, and a box tied to the
+   sides would re-center its text on the first frame of leaving */
+.ex__intro { position: absolute; left: 50%; width: 354px; margin-left: -177px; top: calc(var(--ph-top) + 4px + 36px + 272px); z-index: 1; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.ex__heading { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.ex__desc { margin: 0; max-width: 300px; font-size: 16px; line-height: 1.4; color: #646464; }
+
+.ex__rows { position: relative; z-index: 1; display: grid; gap: 12px; margin-top: 22px; }
+/* room for the intro above (272 + its 86 px + 32), which is out of the flow */
+.is-full .ex__rows { margin-top: 390px; }
+.ex__row { font: inherit; color: inherit; text-align: left; border: 0; background: #f5f5f5; padding: 16px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ex__row-icon { width: 40px; height: 40px; flex: none; background: #e6e6e6; color: #202020; display: grid; place-items: center; }
+.ex__row-icon .fd__swap { width: 20px; height: 20px; }
+.ex__row-icon .fd__icon { width: 20px; height: 20px; }
+.ex__row-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.ex__row-title { display: block; font-size: 17px; font-weight: 600; }
+.ex__row-sub { display: block; font-size: 15px; line-height: 1.35; color: #8d8d8d; }
+.ex__swap { display: grid; }
+.ex__swap-item { grid-area: 1 / 1; display: grid; gap: 2px; }
+
+/* exercise 2: onboarding sheet. Spacing by proximity: icon, then the title with its description,
+   then the points as their own group, then the action. */
+.ex2 { padding: 28px 24px 20px; }
+.ex2__icons { position: relative; height: 60px; width: 60px; }
+.ex2__tile { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; }
+.ex2__tile .fd__icon { width: 28px; height: 28px; }
+.ex2__tile--app { background: #202020; color: #fff; }
+.ex2__tile--health { background: #fff; color: #202020; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.ex2__text { margin-top: 24px; display: grid; gap: 8px; }
+.ex2__title { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.ex2__desc { margin: 0; font-size: 17px; line-height: 1.4; color: #8d8d8d; }
+.ex2__points { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 16px; }
+.ex2__point { display: flex; gap: 14px; align-items: center; font-size: 16px; line-height: 1.35; color: #646464; }
+.ex2__point .fd__icon { width: 22px; height: 22px; flex: none; color: #202020; }
+.ex2__cta-wrap { margin-top: 28px; }
+.ex2__cta.fd__btn { width: 100%; height: 56px; border-radius: 999px; font-size: 17px; font-weight: 600; }
+
+/* exercise 3: one collection, three views */
+.ex3 { background: #fff; }
+.ex3__page { position: absolute; inset: 0; padding: calc(var(--ph-top) + 28px) 24px 0; }
+.ex3__heading { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.ex3__tabs { position: relative; isolation: isolate; display: flex; gap: 8px; margin-top: 18px; padding-bottom: 18px; border-bottom: 1px solid #ededed; }
+.ex3__tab { position: relative; display: inline-flex; align-items: center; font: inherit; font-size: 15px; line-height: 1; font-weight: 500; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #646464; cursor: pointer; transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
+/* each tab's grey chip sits under the gliding pill, the label over it */
+.ex3__tab::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #f0f0f0; }
+.ex3__tab.is-active { color: #fff; }
+.ex3__tab-label { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; }
+.ex3__tab-label .fd__icon { display: block; width: 17px; height: 17px; flex: none; }
+.ex3__pill { z-index: 0; }
+.ex3__pill-fill { position: absolute; inset: 0; display: block; border-radius: 999px; background: #111; }
+.ex3__stage { position: relative; margin-top: 20px; height: 480px; }
+.ex3__art { position: absolute; left: 0; top: 0; width: 169px; height: 169px; overflow: hidden; }
+.ex3__art { background: #ededed; }
+.ex3__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* text is one layer below the pictures: a line still leaving is covered by a picture, never over it */
+.ex3__texts { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ex3__item { position: absolute; display: grid; font-size: 16px; line-height: 1.3; }
+.ex3__name { font-weight: 500; color: #202020; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex3__price { font-weight: 600; color: #202020; font-variant-numeric: tabular-nums; }
+.ex3__no { display: inline-flex; align-items: center; gap: 5px; color: #8d8d8d; font-variant-numeric: tabular-nums; }
+.ex3__no .fd__icon { width: 13px; height: 13px; }
+/* list: text to the right of the thumbnail, the number at the row's right edge */
+.ex3__texts--list .ex3__item { left: 88px; right: 0; height: 72px; grid-template-columns: 1fr auto; align-content: center; column-gap: 12px; }
+.ex3__texts--list .ex3__name { grid-column: 1; }
+.ex3__texts--list .ex3__price { grid-column: 1; }
+.ex3__texts--list .ex3__no { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+/* cards: the title under the picture, then price and number on one line */
+.ex3__texts--cards .ex3__item { width: 169px; grid-template-columns: 1fr auto; font-size: 15px; row-gap: 2px; }
+.ex3__texts--cards .ex3__name { grid-column: 1 / -1; }
+.ex3__sum { position: absolute; left: 0; right: 0; top: 196px; display: grid; justify-items: center; gap: 2px; font-size: 16px; color: #646464; }
+
+/* the Brief popover on a tile */
+.brief { position: relative; display: inline-flex; }
+/* the trigger of an open popover stays highlighted: it shows where the panel came from */
+.brief__btn.fd__btn { border-radius: 8px; }
+.brief__btn.fd__btn.is-open { background: rgba(0, 0, 0, 0.063); color: #111; }
+.brief__panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: 380px; max-height: 660px; overflow: auto; padding: 24px; display: grid; gap: 28px; background: #fff; border-radius: 18px; /* an outside hairline (a 0-blur ring at 5%), then three very soft shadows: each one further out, more blurred and fainter */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 10px rgba(0, 0, 0, 0.03), 0 12px 28px rgba(0, 0, 0, 0.02); text-align: left; }
+.brief__group h4 { margin: 0 0 12px; font-size: 14px; line-height: 20px; font-weight: 500; color: #8d8d8d; }
+.brief__group h4 + p { margin-top: -4px; font-size: 18px; line-height: 26px; color: #202020; }
+.brief__group p { margin: 0; }
+/* two frames in a row; a third goes below, on the left. A single frame takes the whole row */
+.brief__refs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.brief__refs.is-single { grid-template-columns: minmax(0, 1fr); }
+.brief__refs button { min-width: 0; display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07); }
+.brief__refs img { display: block; width: 100%; height: auto; }
+/* the credit under the references: the app's icon and name, a link to it */
+.brief__from { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; line-height: 18px; color: #8d8d8d; text-decoration: none; }
+.brief__from img { width: 20px; height: 20px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07); }
+.brief__from b { font-weight: 500; color: #202020; }
+.brief__from:hover b { text-decoration: underline; text-underline-offset: 2px; }
+
+/* exercise 4: connectors sheet (one static frame) */
+.ex4 { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; /* the same inset as its sides */ padding: 14px 20px 20px; border-radius: 44px; /* the phone's 56 minus the 12 px inset: concentric corners */ background: #f5f5f5; display: flex; flex-direction: column; overflow: hidden; }
+.ex4__grab { align-self: center; width: 36px; height: 5px; border-radius: 3px; background: #d4d4d4; }
+.ex4__close { margin-top: 6px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05); }
+/* the row's ends fade into the sheet: an icon is never cut by a hard edge */
+.ex4__hero { position: relative; height: 176px; margin: 0 -20px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.ex4__hero-slot { position: absolute; left: 50%; top: 34px; width: 84px; height: 84px; margin-left: -42px; }
+.ex4__hero-tile { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.04); color: #202020; }
+.ex4__hero-tile .fd__icon { width: 38px; height: 38px; stroke-width: 1.6; }
+.ex4__title { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; }
+.ex4__desc { margin: 6px 0 0; font-size: 16px; line-height: 1.4; color: #646464; }
+.ex4__list { list-style: none; margin: 22px 0 0; padding: 0 16px; background: #fff; border-radius: 26px; }
+.ex4__row { display: flex; align-items: center; gap: 14px; height: 68px; }
+.ex4__row + .ex4__row { box-shadow: inset 0 1px 0 #f0f0f0; }
+.ex4__row-icon { position: relative; flex: none; width: 42px; height: 42px; border-radius: 12px; background: #f0f0f0; display: grid; place-items: center; color: #202020; }
+.ex4__row-name { flex: 1; font-size: 17px; font-weight: 500; }
+.ex4__badge { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: #111; color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+.ex4__badge .fd__icon { width: 11px; height: 11px; stroke-width: 3; }
+.ex4__chip.fd__btn { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; box-shadow: none; }
+.ex4__chip.fd__btn--secondary { background: #f0f0f0; }
+/* hover goes darker than rest, never lighter: a lighter grey melts into the sheet */
+@media (hover: hover) and (pointer: fine) {
+  .ex4__chip.fd__btn--secondary:not(:disabled):hover { background: #e8e8e8; }
+  .ex4__cta.fd__btn--secondary:not(:disabled):hover { background: #dadada; }
+}
+.ex4__cta.fd__btn--secondary { background: #e4e4e4; }
+.ex4__cta.fd__btn { margin-top: 26px; width: 100%; height: 56px; border-radius: 999px; font-size: 17px; font-weight: 600; box-shadow: none; }
+
+/* an enlarged reference: a dim over the page, and the frame at its final box (it starts transformed onto its thumbnail) */
+/* one layer for the enlarged picture and its dim, so both can leave together with the popover */
+.brief__layer { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.brief__layer:not(.is-gone) > * { pointer-events: auto; }
+.brief__layer.is-gone > * { pointer-events: none !important; }
+.brief__veil { position: fixed; inset: 0; z-index: 90; background: rgba(20, 20, 20, 0.4); cursor: zoom-out; }
+.brief__zoom { position: fixed; z-index: 91; display: block; object-fit: cover; cursor: zoom-out; }

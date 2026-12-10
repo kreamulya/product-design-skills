@@ -1,0 +1,161 @@
+/* Moments B: onboarding steps, bottom sheets, toast with undo, instant save. All inside the
+   shared phone frame (phone.css). Every button here is fully rounded. */
+
+/* ---------- shared */
+.tmb__h1 { margin: 0; font-size: var(--k-title); line-height: 38px; font-weight: var(--w-heading); letter-spacing: -0.02em; color: var(--k-ink); }
+.fd__btn.tmb__pill { border-radius: 999px; }
+.fd__btn.tmb__pill--big { height: var(--k-btn); font-size: 16px; font-weight: var(--w-strong); padding: 0 var(--s-6); }
+.fd__btn.tmb__pill--sm { height: var(--k-btn-sm); padding: 0 var(--s-4); font-size: 14px; font-weight: var(--w-strong); }
+.fd__btn.tmb__round { border-radius: 999px; width: var(--k-round); height: var(--k-round); padding: 0; }
+.fd__btn.tmb__round--big { width: 52px; height: 52px; }
+.fd__btn.tmb__round--sm { width: var(--k-btn-sm); height: var(--k-btn-sm); }
+@keyframes tmb-spin { to { transform: rotate(360deg); } }
+/* a loop is time passing: linear */
+.tmb__spin { animation: tmb-spin 800ms linear infinite; }
+
+/* ---------- 1. onboarding steps */
+.tmb__ob-screen { background: var(--k-fill); }
+.tmb__ob-behind { padding: calc(var(--ph-top) + 40px) var(--s-6) 0; text-align: center; }
+.tmb__ob-kicker { font-size: 15px; color: var(--k-ink-2); }
+.tmb__ob-amount { font-size: 44px; line-height: 1.1; font-weight: var(--w-heading); letter-spacing: -0.03em; color: var(--k-ink); margin: var(--s-2) 0 var(--s-1); font-variant-numeric: tabular-nums; }
+.tmb__ob-amount span { font-size: 30px; }
+.tmb__ob-sub { font-size: 14px; color: var(--k-ink-3); }
+.tmb__ob-dim { position: absolute; inset: 0; background: rgba(0,0,0,.32); }
+/* a floating sheet: inset from the edges, big corners, one height on every step */
+/* floats with the same inset on every side; its radius is the phone's minus that inset */
+.tmb__ob-sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1; background: #fff; border-radius: 48px; padding: var(--s-4) var(--s-5) var(--s-5); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tmb__ob-top { width: 100%; display: grid; grid-template-columns: var(--k-round) 1fr var(--k-round); align-items: center; justify-items: center; margin-bottom: var(--s-2); }
+.tmb__ob-back { justify-self: start; }
+.tmb__ob-back .fd__btn--icon { box-shadow: none; background: var(--k-fill); }
+.tmb__ob-icon { width: 76px; height: 76px; border-radius: 24px; display: grid; place-items: center; background: var(--k-fill); color: var(--k-ink); margin-bottom: var(--s-4); }
+.tmb__ob-icon .fd__swap { width: 40px; height: 40px; }
+/* the mark is big, so it is a step quieter than the title under it */
+.tmb__ob-icon svg { opacity: 0.7; }
+/* old and new step share one cell: a reversal only turns the same two panels around */
+.tmb__ob-cell { display: grid; width: 100%; height: 204px; }
+.tmb__ob-panel { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--s-2); align-items: center; }
+.tmb__ob-title { margin: 0; font-size: 20px; line-height: 28px; font-weight: var(--w-heading); letter-spacing: -0.01em; color: var(--k-ink); }
+.tmb__ob-body { margin: 0; font-size: var(--k-body); line-height: 23px; color: var(--k-ink-2); }
+.tmb__ob-features { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; gap: var(--s-4); width: 100%; text-align: left; }
+.tmb__ob-feature { display: flex; gap: var(--s-4); align-items: flex-start; }
+.tmb__ob-ficon { color: var(--k-ink-2); flex: none; padding-top: 0; }
+.tmb__ob-ftitle { display: block; font-size: var(--k-row); font-weight: var(--w-strong); color: var(--k-ink); }
+.tmb__ob-fbody { display: block; font-size: var(--k-sub); color: var(--k-ink-3); margin-top: 2px; }
+/* the steps sit right above the button they belong to: where you are, then the way on */
+.tmb__ob-steps { display: grid; justify-items: center; margin-top: var(--s-5); }
+.fd__btn.tmb__ob-next { width: 100%; height: var(--k-btn); font-size: 16px; font-weight: var(--w-strong); margin-top: var(--s-5); }
+.tmb__dots { position: relative; width: calc(20px + 6px * 2 + 6px * 2); height: 6px; }
+.tmb__dot { position: absolute; left: 0; top: 0; width: 28px; height: 6px; background: #d6d6d6; }
+
+/* ---------- 2. bottom sheets */
+.tmb__bs { background: #fff; touch-action: none; }
+/* behind the stepped-back screen: a quiet light grey, not black */
+.tmb__bs--layered { background: #e6e6e6; }
+.tmb__bs-screen { position: absolute; inset: 0; background: #fff; padding: calc(var(--ph-top) + 18px) var(--s-5) calc(var(--ph-bottom) + 8px); display: flex; flex-direction: column; transform-origin: 50% 0; overflow: hidden; }
+/* the screen itself: a centered title and a line that says what the screen is for */
+.tmb__bs-intro { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: var(--s-3); text-align: center; padding: 0 var(--s-3) var(--s-6); }
+.tmb__bs-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: var(--w-heading); letter-spacing: -0.02em; }
+.tmb__bs-text { margin: 0; max-width: 300px; font-size: var(--k-body); line-height: 23px; color: var(--k-ink-2); }
+/* an option: a card that is only an outline, roomy inside. Unpicked: a light ring, no fill, and a radio
+   that is a light ring too. Picked: the card's ring turns dark and the radio's ring gets thicker */
+.tmb__radios { display: grid; gap: var(--s-3); }
+.tmb__radio { font: inherit; text-align: left; display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4) var(--s-5); border: 0; border-radius: var(--k-r-row); background: transparent; color: var(--k-ink); cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1); transition: box-shadow 160ms ease; -webkit-tap-highlight-color: transparent; }
+.tmb__radio.is-on { box-shadow: 0 0 0 1.5px #202020; }
+.tmb__radio:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.tmb__radio-ring { width: 22px; height: 22px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.16); display: grid; place-items: center; flex: none; transition: box-shadow 160ms ease; }
+.tmb__radio.is-on .tmb__radio-ring { box-shadow: inset 0 0 0 2px #202020; }
+.tmb__radio-dot { width: 10px; height: 10px; border-radius: 50%; background: #202020; }
+.tmb__radio-text { display: grid; gap: 3px; min-width: 0; }
+.tmb__radio-label { font-size: var(--k-row); line-height: 22px; font-weight: var(--w-strong); }
+.tmb__radio-hint { font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
+/* the controls sit at the bottom, in thumb reach; the screen above stays quiet */
+.tmb__bs-bottom { flex: none; }
+.tmb__bs-cta { margin-top: var(--s-4); }
+.tmb__bs-cta .fd__btn { width: 100%; }
+.tmb__backdrop { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 2; }
+/* the sheet: the phone frame clips it, not its own box */
+.tmb__sheet { position: absolute; z-index: 3; box-sizing: border-box; background: #fff; padding: 0 var(--s-4); cursor: grab; touch-action: none; display: flex; flex-direction: column; }
+.tmb__sheet:active { cursor: grabbing; }
+.tmb__sheet--floating { left: 8px; right: 8px; bottom: 8px; border-radius: 48px; padding-bottom: var(--s-4); box-shadow: var(--float); }
+.tmb__sheet--default { left: 0; right: 0; border-radius: 30px 30px 0 0; box-shadow: var(--float); }
+/* layered: nearly the whole screen, the stepped-back screen still peeks out above it */
+/* layered: almost the whole screen; a strip of the stepped-back screen stays visible above it */
+.tmb__sheet--layered { left: 0; right: 0; top: calc(var(--ph-top) + 22px); border-radius: 26px 26px 0 0; }
+.tmb__sheet--layered .fd__btn.tmb__sheet-close { margin-top: auto; margin-bottom: var(--s-2); }
+.tmb__grabber { width: 36px; height: 5px; border-radius: 3px; background: #dcdcdc; margin: var(--s-2) auto var(--s-3); flex: none; }
+.tmb__sheet-title { font-size: var(--k-nav); font-weight: var(--w-heading); padding: 0 var(--s-2) var(--s-3); }
+.tmb__sheet-search { height: 40px; border-radius: 999px; background: var(--k-fill); color: var(--k-ink-3); font-size: 15px; display: flex; align-items: center; padding: 0 var(--s-4); margin: 0 var(--s-1) var(--s-3); }
+.tmb__sheet-rows { display: grid; gap: 2px; }
+/* rows are not buttons visually: no press background, only a quiet hover */
+.tmb__sheet-row { font: inherit; font-size: var(--k-row); color: var(--k-ink); text-align: left; border: 0; background: transparent; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-2); border-radius: 16px; cursor: pointer; transition: background-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .tmb__sheet-row:hover { background: var(--k-fill); } }
+.tmb__sheet-row:focus-visible { outline: 2px solid #111; outline-offset: -2px; }
+.tmb__sheet-icon { width: 42px; height: 42px; border-radius: 50%; background: var(--k-fill); color: var(--k-ink); display: grid; place-items: center; flex: none; }
+.tmb__avatar { font-size: 13px; font-weight: var(--w-strong); color: var(--k-ink-2); }
+.fd__btn.tmb__sheet-close { margin: var(--s-3) var(--s-1) 0; height: var(--k-btn); font-size: 16px; }
+
+/* ---------- 3. toast with undo */
+.tmb__tasks { padding: var(--ph-top) var(--k-pad) 0; background: #fff; }
+.tmb__tasks-bar { height: 44px; display: flex; justify-content: flex-end; align-items: center; }
+.tmb__tasks .tmb__h1 { margin: var(--s-1) 0 var(--s-3); }
+.tmb__task-list { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tmb__task-in { font: inherit; color: inherit; text-align: left; width: 100%; border: 0; background: transparent; cursor: pointer; display: flex; gap: var(--s-4); align-items: flex-start; padding: var(--s-4) 0 0; -webkit-tap-highlight-color: transparent; }
+.tmb__task-in:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 12px; }
+.tmb__rcheck-press { display: grid; flex: none; }
+.tmb__task-text { flex: 1; min-width: 0; display: grid; gap: var(--s-1); padding-bottom: var(--s-4); box-shadow: inset 0 -1px 0 var(--k-line); }
+.tmb__task-title { font-size: 18px; line-height: 24px; color: var(--k-ink); transition: color 200ms ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tmb__task-title.is-done { color: var(--k-ink-3); }
+.tmb__task-due { display: inline-flex; align-items: center; gap: var(--s-2); font-size: 15px; }
+.tmb__task-due-icon { width: 16px; height: 16px; }
+.tmb__task-due--today { color: var(--k-ink-3); }
+.tmb__task-due--soon { color: var(--k-ink-3); }
+.tmb__task-due--later { color: var(--k-ink-3); }
+.tmb__rcheck { width: 26px; height: 26px; margin-top: 0; border-radius: 50%; border: 0; box-shadow: var(--control); background: #fff; display: grid; place-items: center; padding: 0; flex: none; box-sizing: border-box; transition: background-color 150ms ease, border-color 150ms ease; -webkit-tap-highlight-color: transparent; }
+.tmb__rcheck.is-on { background: #202020; box-shadow: 0 0 0 1px #202020; }
+.tmb__tasks-empty { text-align: center; color: var(--k-ink-3); font-size: 15px; padding: var(--s-10) 0; }
+.tmb__fab-wrap { position: absolute; right: 20px; bottom: calc(var(--ph-bottom) + 14px); z-index: 2; }
+.fd__btn.tmb__fab { width: var(--k-fab); height: var(--k-fab); padding: 0; border-radius: 999px; background: #111; color: #fff; box-shadow: var(--float); }
+.fd__btn.tmb__fab .fd__icon { width: 24px; height: 24px; }
+/* white, a very gentle shadow and a hairline ring (a 0-blur shadow), never a dark slab */
+.tmb__toast { position: absolute; left: 16px; right: 16px; bottom: calc(var(--ph-bottom) + 10px); z-index: 3; background: #fff; color: var(--k-ink); font-size: 15px; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); border-radius: 999px; display: flex; align-items: center; gap: var(--s-3); white-space: nowrap; box-shadow: var(--float); overflow: hidden; }
+.tmb__toast-check { width: 26px; height: 26px; border-radius: 50%; background: var(--k-fill); color: var(--k-ink); display: grid; place-items: center; flex: none; }
+.tmb__toast-text { flex: 1; min-width: 0; }
+.fd__btn.tmb__toast-undo { font-weight: var(--w-strong); }
+/* time passing: a linear scaleX from the left */
+.tmb__toast-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(0,0,0,.1); transform-origin: 0 50%; }
+
+/* ---------- 4. instant save (an optimistic list) */
+.tmb__opt { padding: calc(var(--ph-top) + 48px) var(--k-pad) 0; background: #fff; }
+.tmb__opt-sub { font-size: 15px; color: var(--k-ink-3); margin: var(--s-1) 0 var(--s-5); }
+.tmb__opt-list { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tmb__exp-li > div { padding: 3px 0; }
+.tmb__exp { position: relative; height: 68px; border-radius: var(--k-r-row); background: var(--k-fill); transition: background-color 200ms ease; }
+.tmb__exp.is-error { background: #fff1f1; }
+.tmb__exp-dim, .tmb__exp-body { height: 100%; }
+.tmb__exp-body { display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-4) 0 var(--s-3); }
+.tmb__exp-icon { width: var(--k-circle); height: var(--k-circle); border-radius: 50%; background: var(--k-fill); color: var(--k-ink); display: grid; place-items: center; flex: none; }
+.tmb__exp-icon svg { opacity: 0.6; }
+.tmb__exp-text { flex: 1; display: grid; min-width: 0; line-height: 1.25; }
+.tmb__exp-label { font-size: var(--k-row); font-weight: var(--w-strong); color: var(--k-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 200ms ease; }
+.tmb__exp.is-error .tmb__exp-label { color: #c62828; }
+.tmb__exp-sub { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--k-sub); color: var(--k-ink-3); }
+.tmb__exp.is-error .tmb__exp-sub { color: #c62828; }
+.tmb__exp-status { color: var(--k-ink-3); display: grid; flex: none; transition: color 200ms ease; }
+.tmb__exp.is-error .tmb__exp-status { color: #d93036; }
+.tmb__exp-status .fd__swap, .tmb__exp-status .fd__icon { width: 14px; height: 14px; }
+.tmb__exp-amount { font-size: var(--k-row); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; transition: opacity 160ms ease; }
+.tmb__exp-actions, .tmb__exp-del { position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; gap: var(--s-2); }
+.tmb__exp-actions ~ .tmb__exp-dim .tmb__exp-amount, .tmb__exp.is-error .tmb__exp-amount { opacity: 0; }
+/* delete: revealed on hover where there is a mouse, always there on touch */
+.tmb__exp-del { opacity: 0; transform: translateX(6px); transition: opacity 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .tmb__exp:hover .tmb__exp-del, .tmb__exp-del:focus-within { opacity: 1; transform: none; }
+  .tmb__exp:not(.is-error):hover .tmb__exp-amount { opacity: 0; }
+}
+@media not ((hover: hover) and (pointer: fine)) { .tmb__exp-del { opacity: 1; transform: none; } .tmb__exp-amount { opacity: 0; } }
+.fd__btn.tmb__trash { color: #c62828; }
+.tmb__opt-bar { position: absolute; left: var(--k-pad); right: var(--k-pad); bottom: calc(var(--ph-bottom) + 12px); display: flex; gap: var(--s-3); z-index: 2; }
+.fd__btn.tmb__opt-add { flex: 1; }
+.fd__btn.tmb__mode { box-shadow: var(--surface); transition: background-color 200ms ease, color 200ms ease; }
+.fd__btn.tmb__mode.is-fail { background: #fff1f1; color: #d93036; box-shadow: 0 0 0 1px rgba(217,48,54,.25); }
+.tmb__mode .fd__swap { width: 20px; height: 20px; }

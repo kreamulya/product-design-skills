@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "playground-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "playground/web", "run", "dev", "--", "--port", "5179", "--strictPort"],
+      "port": 5179
+    }
+  ]
+}

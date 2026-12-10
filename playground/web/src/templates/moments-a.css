@@ -1,0 +1,124 @@
+/* Moments A: AI thinking, skeleton to content, money sent, number ticker. Whole phone screens.
+   Only transform, opacity, small blur and clip are animated (by Motion); CSS here is layout. */
+
+/* shared chrome: fully rounded buttons, a header with a centered title */
+.tma__round.fd__btn--icon { width: var(--k-round); height: var(--k-round); border-radius: 999px; background: var(--k-fill); box-shadow: none; flex: none; }
+@media (hover: hover) and (pointer: fine) { .tma__round.fd__btn--icon:not(:disabled):hover { background: var(--k-fill-2); } }
+.tma__round-spacer { width: var(--k-round); flex: none; }
+.tma__header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: calc(var(--ph-top) + 6px) var(--k-pad) var(--s-2); }
+.tma__title { font-size: var(--k-nav); font-weight: var(--w-heading); letter-spacing: -0.01em; text-align: center; }
+.tma__title-stack { display: grid; justify-items: center; gap: 1px; }
+.tma__subtitle { font-size: 13px; color: var(--k-ink-3); }
+.tma__avatar { width: var(--k-circle); height: var(--k-circle); flex: none; border-radius: 50%; background: var(--k-fill); color: var(--k-ink); display: grid; place-items: center; }
+/* the icon is big enough to read and a step quieter than the text beside it */
+.tma__avatar .fd__icon { width: var(--k-icon); height: var(--k-icon); opacity: 0.6; }
+.tma__demo { display: grid; justify-items: center; width: 100%; }
+.tma__controls { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; }
+.tma__pill.fd__btn { border-radius: 999px; height: 36px; font-size: 13px; padding: 0 var(--s-4); }
+
+/* ---------- AI thinking */
+.tma__topbar { display: flex; justify-content: space-between; padding: calc(var(--ph-top) + 6px) var(--k-pad) 0; }
+.tma__chat { flex: 1; min-height: 0; display: grid; padding: var(--s-5) var(--s-5) 0; overflow: hidden; }
+.tma__chat > * { grid-area: 1 / 1; }
+.tma__empty { margin: 0; align-self: center; justify-self: center; padding-bottom: 60px; font-size: 24px; font-weight: var(--w-heading); letter-spacing: -0.01em; color: var(--k-ink); }
+.tma__convo { display: grid; gap: var(--s-5); align-content: start; }
+.tma__bubble { justify-self: end; max-width: 80%; background: var(--k-fill); color: var(--k-ink); font-size: var(--k-row); line-height: 24px; padding: var(--s-3) var(--s-4); border-radius: 22px; }
+.tma__assistant { display: grid; gap: var(--s-3); }
+.tma__status { display: flex; align-items: center; gap: var(--s-2); height: 22px; font-size: 15px; font-weight: var(--w-strong); color: var(--k-ink-2); }
+.tma__mark { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; }
+.tma__mark > * { grid-area: 1 / 1; }
+.tma__mark-icon { display: inline-flex; color: var(--k-ink-3); }
+.tma__dots { display: inline-flex; gap: 3px; }
+.tma__dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: #6b6b6b; display: block; }
+.tma__steps { list-style: none; margin: 0; padding: 0 0 0 1px; display: grid; gap: var(--s-2); }
+.tma__step { display: flex; align-items: center; gap: var(--s-2); font-size: 15px; color: var(--k-ink-2); }
+.tma__step-icon { display: inline-flex; color: var(--k-ink-3); }
+.tma__step-icon .fd__swap { width: 18px; height: 18px; }
+/* the label clips only the light band passing over it, never a glyph */
+.tma__step-label { position: relative; display: inline-block; overflow: hidden; line-height: 1.45; }
+.tma__shimmer { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); }
+/* chat text is reading text: the same size as a row title, never smaller */
+.tma__answer { margin: 0; font-size: var(--k-row); line-height: 26px; color: var(--k-ink); }
+/* a word never breaks: its letters sit in one nowrap box, spaces between words still wrap */
+.tma__word { display: inline-block; white-space: nowrap; }
+.tma__ch { display: inline-block; white-space: pre; }
+.tma__actions { display: flex; gap: 2px; margin-left: -8px; }
+.tma__action.fd__btn--ghost { width: 34px; height: 34px; padding: 0; border-radius: 999px; color: var(--k-ink-2); }
+.tma__composer-wrap { padding: var(--s-3) var(--s-4) calc(var(--ph-bottom) + 6px); background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 30%); }
+.tma__composer { display: flex; align-items: center; gap: var(--s-2); height: 56px; padding: 0 var(--s-2) 0 var(--s-2); border-radius: 999px; background: #fff; box-shadow: var(--float); }
+.tma__plus.fd__btn--ghost { width: 40px; height: 40px; padding: 0; border-radius: 999px; color: var(--k-ink); flex: none; }
+.tma__draft { flex: 1; min-width: 0; display: grid; font-size: var(--k-body); }
+.tma__draft-text { grid-area: 1 / 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--k-ink); }
+.tma__draft-text.is-placeholder { color: var(--k-ink-3); }
+.tma__send-round.fd__btn { width: 40px; height: 40px; padding: 0; border-radius: 999px; flex: none; }
+.tma__send-round .fd__swap { width: 18px; height: 18px; }
+.tma__plane { width: 17px; height: 17px; margin-left: -1px; }
+
+/* ---------- skeleton to content */
+.tma__group-label { height: 44px; display: flex; align-items: flex-end; padding-bottom: var(--s-2); font-size: 15px; font-weight: var(--w-strong); color: var(--k-ink-3); }
+.tma__group-label .tma__sk { margin-bottom: var(--s-1); }
+/* skeleton and content share one grid cell and the same row boxes: no layout shift */
+.tma__list { flex: 1; min-height: 0; display: grid; padding: 0 var(--k-pad); overflow: hidden; }
+.tma__layer { grid-area: 1 / 1; display: grid; align-content: start; position: relative; }
+.tma__skeleton { overflow: hidden; } /* clips the sweeping band only */
+.tma__row { height: 70px; display: flex; align-items: center; gap: var(--s-4); font-size: var(--k-row); }
+.tma__row-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.tma__row-title { font-weight: var(--w-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tma__row-sub { font-size: var(--k-sub); color: var(--k-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tma__row-amount { font-variant-numeric: tabular-nums; font-weight: var(--w-strong); white-space: nowrap; }
+.tma__row-amount.is-in { color: var(--k-ink); }
+.tma__sk { display: block; height: 12px; border-radius: 6px; background: #efefef; flex: none; }
+.tma__sk--sub { height: 10px; background: var(--k-fill); }
+.tma__skeleton .tma__row-text { gap: var(--s-2); }
+.tma__sk--avatar { width: var(--k-circle); height: var(--k-circle); border-radius: 50%; }
+.tma__sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 60%; pointer-events: none; transform: translateX(-100%); background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.35) 30%, rgba(255,255,255,.8) 50%, rgba(255,255,255,.35) 70%, rgba(255,255,255,0) 100%); }
+
+/* ---------- money sent */
+.tma__amount-area { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); padding: 0 var(--s-6) var(--s-3); }
+.tma__amount.fd__amount { font-size: 64px; letter-spacing: -0.02em; }
+.tma__amount .fd__amount-currency { color: #c4c4c4; }
+.tma__amount .fd__amount-currency.is-filled { color: var(--k-ink); }
+.tma__zero { color: #c4c4c4; }
+.tma__balance-line { font-size: 15px; color: var(--k-ink-2); transition: color 200ms ease; }
+.tma__balance-line.is-over { color: #d93036; }
+.tma__keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px var(--s-2); padding: 0 var(--s-6); }
+.tma__key.fd__btn--ghost { height: 58px; padding: 0; border-radius: 999px; font-size: 26px; font-weight: var(--w-strong); color: var(--k-ink); }
+/* a key has no surface of its own, so the press tint is all the feedback there is besides the small scale:
+   it is darker here than on a button that already has a fill or a ring */
+.tma__key.fd__btn--ghost .fd__btn-tint { background: rgba(0, 0, 0, 0.14); }
+.tma__key-icon { width: 24px; height: 24px; }
+.tma__send-wrap { padding: var(--s-4) var(--k-pad) calc(var(--ph-bottom) + 6px); }
+.tma__send-btn.fd__btn { width: 100%; height: var(--k-btn); border-radius: 999px; font-size: 16px; font-weight: var(--w-strong); }
+.tma__btn-swap { display: inline-grid; place-items: center; }
+.tma__btn-swap-item { grid-area: 1 / 1; display: inline-flex; white-space: nowrap; }
+.tma__success { position: absolute; inset: 0; z-index: 30; background: #fff; display: flex; flex-direction: column; }
+.tma__success-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--s-2); padding-top: var(--ph-top); }
+.tma__success-mark { position: relative; width: 76px; height: 76px; margin-bottom: var(--s-6); }
+.tma__circle, .tma__ring { position: absolute; inset: 0; border-radius: 50%; background: #111; }
+.tma__circle { display: grid; place-items: center; }
+/* the amount is what the user wants to see confirmed, so it is the biggest thing; who it went to is a quiet line under it */
+.tma__success-amount { font-size: 44px; line-height: 1.1; font-weight: var(--w-heading); letter-spacing: -0.02em; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+.tma__success-title { margin: 0; font-size: var(--k-row); line-height: 24px; font-weight: var(--w-body); color: var(--k-ink-2); }
+
+/* ---------- number ticker */
+.tma__home { background: var(--k-fill); }
+.tma__home-top { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--ph-top) + 6px) var(--k-pad) 0; }
+.tma__home .tma__round.fd__btn--icon { background: #fff; }
+.tma__me { width: var(--k-round); height: var(--k-round); border-radius: 50%; background: #fff; color: var(--k-ink-2); display: grid; place-items: center; font-size: 14px; font-weight: var(--w-strong); }
+.tma__hero { display: grid; justify-items: center; padding: 64px 0 var(--s-10); }
+/* tabular figures: every digit has the same width, so a roll never jitters */
+.tma__balance { display: flex; align-items: baseline; font-size: 52px; font-weight: var(--w-heading); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tma__cents { font-size: 0.55em; }
+.tma__chip-slot { height: 30px; display: grid; place-items: center; }
+.tma__chip-icon { display: inline-grid; }
+.tma__chip { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 3px; padding: 3px var(--s-2) 3px var(--s-2); border-radius: 999px; font-size: 13px; font-weight: var(--w-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tma__actions-row { display: grid; grid-template-columns: repeat(4, 1fr); padding: var(--s-4) var(--s-4) var(--s-5); }
+.tma__action-cell { display: grid; justify-items: center; gap: var(--s-2); }
+/* quiet actions: grey circles, grey ink, nothing that reads as a primary button */
+/* this screen is grey, so its round buttons are white (the fill would vanish on it) */
+.tma__action-btn.fd__btn--secondary { width: 48px; height: 48px; padding: 0; border-radius: 999px; background: #fff; color: var(--k-ink-2); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .tma__action-btn.fd__btn--secondary:not(:disabled):hover { background: var(--k-fill-2); } }
+.tma__action-label { font-size: 12px; font-weight: var(--w-body); color: var(--k-ink-2); }
+.tma__card { flex: 1; min-height: 0; margin: 0 var(--s-4); padding: var(--s-2) var(--s-5) 0; border-radius: var(--k-r-card) var(--k-r-card) 0 0; background: #fff; overflow: hidden; }
+/* a day label, the same quiet one as in the transactions list */
+.tma__card-head { font-size: 15px; font-weight: var(--w-strong); color: var(--k-ink-3); padding: var(--s-4) 0 var(--s-1); }
