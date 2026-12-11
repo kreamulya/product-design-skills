@@ -53,6 +53,7 @@ First ask of each change, before morph or transition: is this a moment of naviga
 | The change | Kind |
 |---|---|
 | The same object continues: it passes the morph test (below) | Morph: keep what is shared and move it; only what is new appears |
+| The same chart or meter shows other data (a gauge, a ring of pieces, bars, a line) | Morph its marks: every arc, bar and point moves from its old value to its new one on one value. A mark with no partner grows out of, or shrinks into, the end of its neighbour. Never one chart fading out and another fading in |
 | A different place or unrelated content | Transition: the old fades out fast, the new reveals once |
 | Something a trigger opens over the screen | It grows from its trigger; a sheet or toast from its edge |
 | A control changes state (enabled, selected, valid, connected) | In place: the part that changed swaps, the rest stays still |
@@ -73,6 +74,8 @@ The morph test has three parts, and all three must hold. If one fails, use a tra
 A screen has at most one expressive moment: the thing it is about (a row of app icons, a success mark, an amount). Give that moment the motion with character (more detail, never more time when it sits inside navigation), and keep everything else quiet: it rides in with its surface and only answers taps. A screen with no clear hero gets no expressive moment. Two heroes compete, and the screen reads as noise.
 
 A brand mark that changes (a logo shortening to its mark, a wordmark resolving on load) is a hero by nature. So is the only thing moving on an otherwise still screen: nothing competes with it.
+
+When an action is done to an object (a card frozen, a file locked, a pack claimed), the hero is that object, not the badge it gains. The object answers as a whole: it gives a little under the action (a short dip in scale, back on the spring) while its new look spreads across it from where the action lands, and the new mark arrives with motion that fits its shape. A round or radial icon (a snowflake, a sun, a gear, a tick circle) turns into place as it scales up, about a sixth to a quarter of a turn, rotation bounce at most 0.35; a fade with a small rise wastes it. Undoing the action is the same moment played back, just as visible: the mark turns out, the look withdraws, the object gives again. A state that changes back in one frame, or with a plain fade, is a bug.
 
 - Prominence comes through detail, not slowness: animate its parts (a wordmark leaves letter by letter, each with the kit's own text exit) instead of fading or wiping the whole thing.
 - Size still sets the duration. A small mark in a corner stays as short as any small element: each part inside the small range, the whole done in about 250 to 350 ms. Only a hero that fills the screen may take longer.
