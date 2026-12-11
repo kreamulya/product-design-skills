@@ -295,9 +295,8 @@ function OnboardingFlow() {
   const p = usePersonality();
   const [open, setOpen] = useState(true);
   const [step, setStep] = useState<0 | 1>(0);
-  const SHEET_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-  const move: Transition = p.name === "playful" ? p.spring("large") : { duration: p.ms(460) / 1000, ease: SHEET_EASE };
-  const total = p.name === "playful" ? springSeconds(move) : p.ms(460) / 1000;
+  const move: Transition = p.surface(); // the skill's one surface token
+  const total = p.surfaceSeconds;
   const after = (share: number) => total * share;
   const out: Transition = p.tween(90);
   const L = { layout: move };
@@ -319,8 +318,8 @@ function OnboardingFlow() {
             key="dim"
             className="ex__dim"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: p.ms(460) / 1000, ease: SHEET_EASE } }}
-            exit={{ opacity: 0, transition: { duration: p.ms(420) / 1000, ease: SHEET_EASE } }}
+            animate={{ opacity: 1, transition: p.surfaceFade }}
+            exit={{ opacity: 0, transition: p.surfaceFade }}
             onClick={() => setOpen(false)}
           />
         )}
@@ -336,7 +335,7 @@ function OnboardingFlow() {
             style={{ borderRadius: 44 }}
             initial={{ y: "115%" }}
             animate={{ y: 0 }}
-            exit={{ y: "115%", transition: { duration: p.ms(420) / 1000, ease: SHEET_EASE } }}
+            exit={{ y: "115%", transition: p.surface(true) }}
             transition={{ layout: move, y: move }}
           >
             <motion.div layout="position" className="ex2__icons" transition={L}>
@@ -422,7 +421,7 @@ function WalletFlow() {
   const SHEET_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
   const total = Math.min(p.ms(340), p.ceiling / p.speed) / 1000;
   const move: Transition = { duration: total, ease: SHEET_EASE };
-  const rise: Transition = p.name === "playful" ? p.spring("large") : { duration: p.ms(460) / 1000, ease: SHEET_EASE };
+  const rise: Transition = p.surface(); // opening the sheet: the skill's one surface token
   const after = (share: number) => total * share; // new parts wait for their room
   const fadeIn = (share: number): Transition => ({ ...p.tween(220), delay: after(share) });
   const out: Transition = p.tween(90);
@@ -452,8 +451,8 @@ function WalletFlow() {
             initial={{ opacity: 0 }}
             // the dim comes and goes in step with the sheet, on the same timing; a dim that clears
             // long before the sheet has left reads as a jerk
-            animate={{ opacity: 1, transition: { duration: p.ms(460) / 1000, ease: SHEET_EASE } }}
-            exit={{ opacity: 0, transition: { duration: p.ms(420) / 1000, ease: SHEET_EASE } }}
+            animate={{ opacity: 1, transition: p.surfaceFade }}
+            exit={{ opacity: 0, transition: p.surfaceFade }}
             onClick={() => setStage("closed")}
           />
         )}
@@ -474,7 +473,7 @@ function WalletFlow() {
               // Full screen it takes the phone's own corner radius, not square corners.
               initial={{ y: "115%", borderRadius: 44 }}
               animate={{ y: 0, borderRadius: full ? 56 : 44 }}
-              exit={{ y: "115%", transition: { duration: p.ms(420) / 1000, ease: SHEET_EASE } }}
+              exit={{ y: "115%", transition: p.surface(true) }}
               transition={{ layout: move, y: rise, borderRadius: move }}
             >
               {/* new: the hero band and its stacked cards */}
@@ -671,9 +670,8 @@ function ConnectorsSheet() {
   const [pos, setPos] = useState(2); // which icon is in the middle; unbounded, so it always takes the short way
   const center = useMotionValue(2);
   const timers = useRef<Record<string, number>>({});
-  const SHEET_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-  const move: Transition = p.name === "playful" ? p.spring("large") : { duration: p.ms(460) / 1000, ease: SHEET_EASE };
-  const total = p.name === "playful" ? springSeconds(move) : p.ms(460) / 1000;
+  const move: Transition = p.surface(); // the skill's one surface token
+  const total = p.surfaceSeconds;
   const any = Object.values(links).some((l) => l === "on");
 
   // the row glides to its new middle from wherever it is; one value moves every icon
@@ -711,8 +709,8 @@ function ConnectorsSheet() {
             key="dim"
             className="ex__dim"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: p.ms(460) / 1000, ease: SHEET_EASE } }}
-            exit={{ opacity: 0, transition: { duration: p.ms(420) / 1000, ease: SHEET_EASE } }}
+            animate={{ opacity: 1, transition: p.surfaceFade }}
+            exit={{ opacity: 0, transition: p.surfaceFade }}
             onClick={() => setOpen(false)}
           />
         )}
@@ -726,7 +724,7 @@ function ConnectorsSheet() {
             aria-label="Bring your tools"
             initial={{ y: "110%" }}
             animate={{ y: 0, transition: move }}
-            exit={{ y: "110%", pointerEvents: "none", transition: { duration: p.ms(420) / 1000, ease: SHEET_EASE, pointerEvents: { duration: 0 } } }}
+            exit={{ y: "110%", pointerEvents: "none", transition: { ...p.surface(true), pointerEvents: { duration: 0 } } }}
           >
             <span className="ex4__grab" aria-hidden="true" />
             <button className="ex__round ex4__close" aria-label="Close" onClick={() => setOpen(false)}><X {...icon} /></button>

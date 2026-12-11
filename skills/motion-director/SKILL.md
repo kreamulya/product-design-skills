@@ -4,7 +4,7 @@ description: The direction pass that runs before any animation is written - read
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.1"
+  version: "1.2"
   section: motion
   role: foundation
   layer: direction
@@ -43,7 +43,12 @@ Mark each state as given or assumed. If an assumption would change the kind of m
 
 ### 3. Choose the kind of motion for each change
 
-First ask of each change, before morph or transition: is this a moment of navigation? If the user tapped to get somewhere (the next step, the next screen, a sheet or modal opening or closing, another tab or view), it is. They want to be there, not to watch a nice animation on the way. Navigation is the same passage whether it ends up a morph or a transition: at rest within 400 ms of the tap (Calm 450), every surface on the one `surface` token, the hero inside that time, nothing staged for show (numbers: motion-foundations, rule 4). Only a change the user did not ask to travel through (a state answering in place, a success moment, a first load) may take longer or be expressive. Write "navigation: yes or no" for each change in the brief.
+First ask of each change, before morph or transition: is this a moment of navigation?
+
+- It is navigation if the user tapped to get somewhere: the next step, the next screen, a sheet or modal opening or closing, another tab or view. They want to be there, not to watch a nice animation on the way.
+- Navigation is one passage whether it ends up a morph or a transition: at rest within 400 ms of the tap (Calm 450), every surface on the one `surface` token, the hero inside that time, nothing staged for show (numbers: motion-foundations, rule 4).
+- Only a change the user did not ask to travel through (a state answering in place, a success moment, a first load) may take longer or be expressive.
+- Write "navigation: yes or no" for each change in the brief.
 
 | The change | Kind |
 |---|---|
@@ -54,18 +59,33 @@ First ask of each change, before morph or transition: is this a moment of naviga
 | The user is waiting | A loop, at the place they are waiting on |
 | Seen hundreds of times a day | Nothing. Instant. |
 
-The morph test has three parts, and all three must hold: something real is shared, its path does not cross other content or the whole screen, and the user has not left the task. If one fails, use a transition. Inside a morph, keep the containers and replace what is in them whenever moving the pieces themselves would send them over each other. The test never changes the design: if a piece can only move cleanly by changing what the frames show (a different order of layers, a different position), that piece fails and is replaced, and the design stays as given. Raise it as a question, do not decide it.
+The morph test has three parts, and all three must hold. If one fails, use a transition.
+
+1. Something real is shared.
+2. Its path does not cross other content or the whole screen.
+3. The user has not left the task.
+
+- Inside a morph, keep the containers and replace what is in them whenever moving the pieces themselves would send them over each other.
+- The test never changes the design. A piece that can only move cleanly by changing what the frames show (a different order of layers, a different position) fails and is replaced; the design stays as given. Raise it as a question, do not decide it.
 
 ### 4. Find the one hero
 
 A screen has at most one expressive moment: the thing it is about (a row of app icons, a success mark, an amount). Give that moment the motion with character (more detail, never more time when it sits inside navigation), and keep everything else quiet: it rides in with its surface and only answers taps. A screen with no clear hero gets no expressive moment. Two heroes compete, and the screen reads as noise.
 
-A brand mark that changes (a logo shortening to its mark, a wordmark resolving on load) is a hero by nature, and so is the only thing moving on an otherwise still screen: nothing competes with it, so it is worth watching. Give it prominence through detail, not through slowness: animate its parts (a wordmark leaves letter by letter, each with the kit's own text exit) instead of fading or wiping the whole thing, and keep the pace its size gives it. Being the hero changes how interesting the motion is, never how long it is: size still sets the duration, so a small mark in the corner of a page stays as short as any small element (each part inside the small range, the whole thing done in about 250 to 350 ms), and only a hero that fills the screen may take longer. Never a mask sliding over it, never a slow ease in and out that makes it drift: slow reads as broken, and one flat fade reads as vanishing in a single frame. Whatever moves because of it (the name sliding into its place) follows on the usual follow spring, a beat behind. It plays once, never on a repeated action.
+A brand mark that changes (a logo shortening to its mark, a wordmark resolving on load) is a hero by nature. So is the only thing moving on an otherwise still screen: nothing competes with it.
+
+- Prominence comes through detail, not slowness: animate its parts (a wordmark leaves letter by letter, each with the kit's own text exit) instead of fading or wiping the whole thing.
+- Size still sets the duration. A small mark in a corner stays as short as any small element: each part inside the small range, the whole done in about 250 to 350 ms. Only a hero that fills the screen may take longer.
+- Never a mask sliding over it, never a slow ease in and out (it drifts and reads as broken), never one flat fade (it reads as vanishing in one frame).
+- Whatever moves because of it (the name sliding into its place) follows on the follow spring, a beat behind.
+- It plays once, never on a repeated action.
 
 ### 5. Give every motion a cause and one clock
 
 - Each motion starts where its cause is: at the tap, at the trigger, at the edge.
-- What already belongs to a surface that arrives as a whole (the content of a sheet sliding in) has no entrance of its own; it arrives with the surface. Nothing waits for the surface to land: the hero enters in the same queue as everything new and is at rest inside the ceiling, when a sheet opens as much as when it morphs. This does not cover what is new on a surface that is already on screen: in a step change or a morph every new element, however small, gets its own entrance (motion-foundations), never just an edge or a mask passing over it.
+- What already belongs to a surface that arrives as a whole (the content of a sheet sliding in) has no entrance of its own; it arrives with the surface.
+- Nothing waits for the surface to land: the hero enters in the same queue as everything new and is at rest inside the ceiling, when a sheet opens as much as when it morphs.
+- What is new on a surface already on screen (a step change, a morph) gets its own entrance, however small (motion-foundations), never just an edge or a mask passing over it.
 - Things that move because of one change move together, on one value.
 - An answer to a tap starts at the tap, not when the wait behind it is over.
 

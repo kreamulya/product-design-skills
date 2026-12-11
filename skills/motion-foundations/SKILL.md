@@ -4,7 +4,7 @@ description: The philosophy of how product UI should move, and whether it should
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.1"
+  version: "1.2"
   section: motion
   role: foundation
   layer: philosophy

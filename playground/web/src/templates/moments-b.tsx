@@ -278,7 +278,6 @@ const LAYERED_ROWS = ["Jack Miller", "Ana Costa", "Sam Lee", "Priya Shah", "Tom 
 // takes over with the finger's speed. Bounce needs a cause: a flick may swing, a button close may not.
 // The kind can only change while the sheet is closed: the choice sits under the backdrop, and an
 // open sheet keeps its own kind until it is fully gone.
-const SHEET_EASE: Bezier = [0.32, 0.72, 0, 1];
 
 export function BottomSheetDemo() {
   const p = usePersonality();
@@ -311,13 +310,9 @@ export function BottomSheetDemo() {
   };
 
   useEffect(() => () => y.stop(), []);
-  // A button applies no force, so the sheet opens without a swing; only Playful keeps a small one.
-  // Timing from the platform sheet: 500 ms on a curve that leaves fast and settles long
-  // (0.32, 0.72, 0, 1), scaled by the mood (Calm 600, Quick 375). Most of the trip is done in the
-  // first third, so it feels immediate, never like waiting. A button applies no force, so there is
-  // no swing; Playful alone lands with a small one.
-  const openSpring = (): Transition =>
-    p.name === "playful" ? { type: "spring", visualDuration: p.ms(460) / 1000, bounce: 0.15 } : { duration: p.ms(500) / 1000, ease: SHEET_EASE };
+  // Opening a sheet is navigation: the skill's one surface token, the same pace as every other
+  // surface move in a product (a short spring; Calm its own slow-down curve).
+  const openSpring = (): Transition => p.surface();
   // A new kind mounts closed, measured, then opens. Same kind: continue from wherever it is.
   const pendingOpen = useRef(false);
   useLayoutEffect(() => {
@@ -347,8 +342,8 @@ export function BottomSheetDemo() {
   // Closing is the user's decision, so it is quicker than opening and never bounces.
   const hide = (velocity = 0) => {
     setOpen(false);
-    // a flick hands its speed to a spring; a button close uses the same curve, a bit shorter
-    animate(y, closedAt(), velocity ? { type: "spring", bounce: 0, visualDuration: p.ms(380) / 1000, velocity } : { duration: p.ms(420) / 1000, ease: SHEET_EASE });
+    // a flick hands its speed to a spring; a button close uses the surface token without a swing
+    animate(y, closedAt(), velocity ? { type: "spring", bounce: 0, visualDuration: p.surfaceSeconds, velocity } : p.surface(true));
   };
   // Escape closes it at any point, mid-open included, and focus goes back to the button that opened it.
   useEffect(() => {

@@ -4,7 +4,7 @@ description: How long UI animations should take - durations by element size and 
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.1"
+  version: "1.2"
   section: motion
   role: foundation
   layer: atom
@@ -34,8 +34,7 @@ Our eyes judge speed by distance: a tooltip that takes as long as a full-screen 
 | Tooltip, small badge, icon swap | 125 to 200 ms | 100 to 150 ms |
 | Dropdown, popover, toast | 150 to 250 ms | 120 to 180 ms |
 | Card expand, tab content, inline panel | 200 to 300 ms | 150 to 200 ms |
-| Modal, sheet, drawer | 250 to 450 ms | 200 to 300 ms |
-| Full-screen mobile surface that slides or covers (a pushed screen, a full sheet) | 350 to 500 ms | 250 to 350 ms |
+| Modal, sheet, drawer, full-screen surface | the `surface` token: at rest within 400 ms (Calm 450) | the same token, bounce 0 |
 
 - Product UI stays under 300 ms wherever it can. Over 500 ms needs a reason.
 - Exits take about 70 percent of the enter duration (token `exitFactor`).
@@ -73,15 +72,15 @@ Calm products feel elegant because nothing hurries: things arrive one by one and
 ## Before and after
 
 ```css
-/* Before: the same 300 ms for a tooltip and a sheet, and a symmetric exit */
+/* Before: the same 300 ms for a tooltip and an expanding card, and a symmetric exit */
 .tooltip { transition: opacity 300ms, transform 300ms; }
-.sheet   { transition: transform 300ms; }
+.card    { transition: transform 300ms; }
 
 /* After: by size, and exits faster */
 .tooltip            { transition: opacity 110ms ease-out, transform 110ms ease-out; }
 .tooltip.is-visible { transition-duration: 160ms; }
-.sheet              { transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1); }
-.sheet.is-open      { transition-duration: 400ms; }
+.card               { transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1); }
+.card.is-open       { transition-duration: 240ms; }
 ```
 
 ```tsx
@@ -101,6 +100,17 @@ const show = useDelayedFlag(loading, { delay: 200, minVisible: 400 });
 - Fast responses show no spinner or skeleton at all; shown ones do not flicker.
 - No feedback to a user action is delayed.
 - Nothing used dozens of times a day animates for more than 150 ms (the slow fade-out of a press tint after release is the one exception: it blocks nothing).
+
+Search your code for each of these before reporting:
+
+| Found | Replace with |
+|---|---|
+| The same duration on elements of different sizes (often 300 ms) | The size table, at the mood's place in the range |
+| An exit as long as its entrance | The exit at the shorter end (about 0.7 of the entrance) |
+| A duration above 400 ms (Calm 450) on anything in navigation | The `surface` token and `enterSlots` (motion-foundations) |
+| A spinner or skeleton shown with no delay | The delay from the Delays rule, so a fast answer shows none |
+| `delay` on the answer to a tap or press | No delay: feedback starts at the tap |
+| An animation over 150 ms on something used dozens of times a day | Shorter, or instant |
 
 ## Common mistakes
 

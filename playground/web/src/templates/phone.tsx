@@ -1,6 +1,6 @@
 // The phone every template lives in: a real phone screen, 402 x 874 points, laid out at full size and
 // then scaled down as a whole (PHONE_SCALE), like a mockup: text and spacing keep their real
-// proportions to the screen. A status bar is drawn on top (no home indicator: Dima, 10 Dec). The screen fills the whole frame; content keeps clear of the bars with
+// proportions to the screen. A status bar is drawn on top (no home indicator). The screen fills the whole frame; content keeps clear of the bars with
 // the --ph-top and --ph-bottom insets. Screens are light, minimal, with fully rounded buttons.
 
 import type { ReactNode } from "react";

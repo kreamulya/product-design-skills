@@ -41,6 +41,9 @@ export const PersonalityContext = createContext<Personality>("balanced");
 export const SpeedContext = createContext<number>(1);
 
 /** The current personality's motion values. `fixed` pins a personality (the docs' own chrome). */
+// Calm surfaces in the playground: the curve its sheets always had (leaves fast, settles long).
+const CALM_SURFACE: Bezier = [0.32, 0.72, 0, 1];
+
 export function usePersonality(fixed?: Personality) {
   const fromContext = useContext(PersonalityContext);
   const name = fixed ?? fromContext;
@@ -80,11 +83,22 @@ export function usePersonality(fixed?: Personality) {
    *  room, a number recentering): the same spring with no swing, in every personality. A group that
    *  moves together, each member swinging on its own phase, reads as a jumble. */
   const follow = (size: Size): Transition => spring(size, 0);
+  /** The one motion for every surface in navigation: a sheet or modal opening, closing, growing a
+   *  step, morphing. The same token the skill's kit uses, so the site and the skill move alike.
+   *  Calm keeps the playground's earlier sheet curve over the token's 450 ms; the others take
+   *  the token's short spring. Edge to edge: no overshoot. */
+  const surfaceSeconds = p.surface.duration / 1000 / speed;
+  const surface = (edgeToEdge = false): Transition =>
+    "ease" in p.surface
+      ? { duration: surfaceSeconds, ease: CALM_SURFACE }
+      : { type: "spring", visualDuration: surfaceSeconds, bounce: edgeToEdge ? 0 : p.surface.bounce };
+  /** A dim or backdrop fades on the surface's own time. */
+  const surfaceFade: Transition = { duration: surfaceSeconds, ease: easeOut };
   /** How far an element travels: a share of its own size along the axis it moves on, with a floor
    *  (a small thing still visibly moves) and a ceiling (a big one never flies). Groups use
    *  `p.travel.group` instead (one shared distance), text uses `textTravel`. */
   const travelFor = (size: number) => Math.round(Math.min(p.travel.max, Math.max(p.travel.min, size * p.travel.ratio)));
-  return { ...p, name, speed, easeOut, ms, bounce, spring, textSpring, follow, tween, delay, textBlur, squash, travelFor };
+  return { ...p, name, speed, easeOut, ms, bounce, spring, textSpring, follow, surface, surfaceSeconds, surfaceFade, tween, delay, textBlur, squash, travelFor };
 }
 
 /** The entrance offset of one element, measured from its own size before the first paint. Returns a
@@ -333,7 +347,7 @@ export function SpeedToggle({ value, onChange }: { value: number; onChange: (v: 
 // flashes for a frame; and with a slow fade, rapid clicks build on the tint that is still there
 // instead of blinking on and off.
 // The default button is the white one: a surface with a hairline and a small lift. The black
-// primary stays available but the playground does not use it (Dima, 10 Dec: it dirties the page).
+// primary stays available but the playground does not use it: it dirties the page.
 export function PressButton({ variant = "secondary", disabled, onClick, children, className = "", ariaLabel, ariaExpanded }: {
   variant?: "primary" | "secondary" | "ghost" | "icon";
   disabled?: boolean;

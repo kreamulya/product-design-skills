@@ -4,7 +4,7 @@ description: When to use a spring instead of an easing curve, and how to set one
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.1"
+  version: "1.2"
   section: motion
   role: foundation
   layer: atom
@@ -95,9 +95,10 @@ These three are not for navigation. A sheet, modal or screen that opens, closes,
 // Before: the sheet bounces as it closes
 <motion.div animate={{ y: open ? 0 : "100%" }} transition={{ type: "spring", bounce: 0.4 }} />
 
-// After: closing never bounces; the background fade is a curve on the sheet's own timing
-<motion.div animate={{ y: open ? 0 : "100%" }} transition={{ type: "spring", visualDuration: open ? 0.5 : 0.35, bounce: 0 }} />
-<motion.div animate={{ opacity: open ? 1 : 0 }} transition={{ duration: open ? 0.5 : 0.35, ease: [0.22, 1, 0.36, 1] }} />
+// After: the kit's surface token (balanced: 240 ms, bounce 0.1); closing takes the same token
+// at bounce 0, and the background fade is a curve on the sheet's own timing
+<motion.div animate={{ y: open ? 0 : "100%" }} transition={k.surface(!open)} />
+<motion.div animate={{ opacity: open ? 1 : 0 }} transition={{ duration: k.p.surface.duration / 1000, ease: k.easeOut }} />
 ```
 
 ## Done when
@@ -107,6 +108,18 @@ These three are not for navigation. A sheet, modal or screen that opens, closes,
 - Color, opacity and blur never spring with bounce.
 - Interrupting any spring mid-way continues smoothly, with no jump.
 - Follow-up UI starts at the perceived duration, not after the spring settles.
+
+Search your code for each of these before reporting:
+
+| Found | Replace with |
+|---|---|
+| `stiffness`, `damping` or `mass` | Duration + bounce from the spring tokens |
+| A spring with no values (the library default) | The token for the element's size and the mood |
+| Bounce above 0 on opacity, color, blur or an exit | A curve, or the same spring at bounce 0 |
+| Bounce on money, an error or a destructive action | Bounce 0 |
+| A next step started from a spring's completion callback | Start it at the spring's duration |
+| `small`, `medium` or `large` on a sheet, modal or screen in navigation | The `surface` token (motion-foundations) |
+| Bounce on each member of a group that moves because of one change | One flat follow spring for all; the swing goes to the cause |
 
 ## Common mistakes
 

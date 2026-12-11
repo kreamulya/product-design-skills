@@ -4,7 +4,7 @@ description: How UI motion should behave when the user changes their mind mid-an
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.1"
+  version: "1.2"
   section: motion
   role: foundation
   layer: atom
@@ -108,6 +108,18 @@ onDragEnd={() => animate(y, shouldClose ? height : 0, { duration: 0.3 })}
 - Nothing blocks clicks while it animates.
 - Spam test: clicking any control many times without stopping never jumps, and it always ends in the right state.
 - Interrupted at about 30 and 70 percent of its run (close while opening, open while closing, switch to a third tab), no frame moves far more than the frames around it.
+
+Search your code for each of these before reporting:
+
+| Found | Replace with |
+|---|---|
+| `@keyframes` or a keyframe array on hover, open/close, selected or any state the user controls | A transition or a spring to the new target |
+| A keyframe array that starts from a fixed value | Start from the live value (`[null, peak, end]`) |
+| State changed in an animation's completion callback | Change it on the click |
+| `disabled` or `pointer-events: none` held until an animation ends | Remove it; a closing overlay stops catching clicks at once |
+| A value `set()` right before `animate()` | `jump()`, then animate |
+| A dismiss decided by distance alone | Distance or speed: a fast short flick commits |
+| A timer started on a change and never cleared | Clear it on every change and on unmount |
 
 ## Common mistakes
 

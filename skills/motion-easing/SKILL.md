@@ -4,7 +4,7 @@ description: How to choose an easing curve for any UI animation, as a decision t
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.1"
+  version: "1.2"
   section: motion
   role: foundation
   layer: atom
@@ -88,6 +88,17 @@ The tree does not change with personality: entrances are ease-out in every produ
 - Every entrance and exit uses ease-out; every on-screen move uses ease-in-out or a spring.
 - Loops and time use linear; nothing else does. The Playful spinner is the one loop with a curve, and its pause comes from that curve, never from a delay.
 - Curves come from the tokens, not from built-in keywords.
+
+Search your code for each of these before reporting:
+
+| Found | Replace with |
+|---|---|
+| `ease-in` or a curve that starts slow on anything the user sees arrive or leave | The mood's ease-out token |
+| A bare keyword (`ease`, `ease-out`, `ease-in-out`) on movement | The token curve for that role |
+| `linear` on anything that is not a loop or time passing | Ease-out (entering, leaving) or ease-in-out (moving on screen) |
+| `ease-in-out` on an entrance or an exit | Ease-out |
+| A hand-written `cubic-bezier` with a value above 1 or below 0, outside a rare Playful hero moment | A spring from motion-springs, at the mood's bounce |
+| A sheet, modal or screen in navigation on its own curve | The `surface` token (motion-foundations) |
 
 ## Common mistakes
 
