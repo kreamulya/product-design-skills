@@ -149,20 +149,28 @@ function MoodBlock({ mood }: { mood: Personality }) {
   // leave together and arrive together, up and back.
   const v = useMotionValue(still ? 1 : 0);
   const cy = useTransform(v, gy);
-  const share = useTransform(v, (x) => Math.min(1, Math.max(0, x)));
+  // The fill only ever goes one way per trip: a spring that swings past its end and comes back would
+  // otherwise pull the end of the line back and forth, which reads as a twitch.
+  const share = useMotionValue(still ? 1 : 0);
   const dash = useTransform(share, (x) => `${x} 1`);
   const seen = useTransform(share, (x) => (x > 0.002 ? 1 : 0)); // an empty dash still draws its round cap
   useEffect(() => {
-    if (still) { v.set(1); return; }
+    if (still) { v.set(1); share.set(1); return; }
     let to = 1;
+    let rising = true;
+    const off = v.on("change", (x) => {
+      const now = Math.min(1, Math.max(0, x));
+      share.set(rising ? Math.max(share.get(), now) : Math.min(share.get(), now));
+    });
     let run: { stop: () => void } | undefined;
     let timer = window.setTimeout(function step() {
+      rising = to === 1;
       run = animate(v, to, { type: "spring", visualDuration: sp.duration / 1000 / speed, bounce: sp.bounce });
       to = to ? 0 : 1;
       timer = window.setTimeout(step, (sp.duration + 900) / speed);
     }, 500);
-    return () => { window.clearTimeout(timer); run?.stop(); };
-  }, [speed, still, sp.duration, sp.bounce, v]);
+    return () => { window.clearTimeout(timer); run?.stop(); off(); };
+  }, [speed, still, sp.duration, sp.bounce, v, share]);
   return (
     <Mark at={`moods/${NAMES[mood]}`}>
       <h3>{NAMES[mood]}</h3>
