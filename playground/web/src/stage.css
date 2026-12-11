@@ -5,14 +5,16 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 
 .pg { display: flex; flex-direction: column; height: 100%; }
 .pg__top { flex-shrink: 0; height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 32px; }
-/* the logo: the bolt (22 px) and the word "zipzap" at the bolt's scale; it sits in the left column, over the side nav */
+/* the logo "zipzap skills", all curves at one scale (32 units = 22 px): the bolt, the word "zipzap" (its letters
+   leave one by one after a moment; nothing is masked or clipped) and the word "skills", which then sits by the bolt */
 .pg__logo { display: inline-flex; align-items: flex-start; justify-self: start; height: 22px; }
 .pg__logo svg { display: block; fill: #202020; }
 .pg__logo-mark { height: 22px; width: auto; flex-shrink: 0; }
-.pg__logo-letters { display: flex; width: 67.8px; }
-.pg__logo-letters svg { display: block; flex: none; height: 22.44px; overflow: visible; }
-/* "skills": the wordmark's weight and x-height, on its baseline (16.65 px under the top) */
-.pg__logo-name { margin: -0.6px 0 0 6px; font-size: 19.5px; line-height: 22px; font-weight: 700; letter-spacing: -0.035em; color: #202020; white-space: nowrap; }
+.pg__logo-word { display: block; flex-shrink: 0; height: 22px; }
+/* the letters keep their places while the word's room closes behind them: the row never shrinks or wraps */
+.pg__logo-letters { display: flex; width: 59.675px; }
+.pg__logo-letters svg { display: block; flex: none; height: 22px; overflow: visible; }
+.pg__logo-name { height: 22px; width: auto; flex-shrink: 0; overflow: visible; }
 /* gliding pill tabs (top bar, Core speed switch): the pill sits under every label */
 .pills { position: relative; display: flex; gap: 4px; isolation: isolate; }
 .pills__item { position: relative; font: inherit; font-size: 14px; height: 32px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #8d8d8d; cursor: pointer; transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }

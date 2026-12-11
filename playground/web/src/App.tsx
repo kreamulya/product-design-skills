@@ -5,7 +5,7 @@
 // Accessibility > Display > Reduce motion).
 
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, LayoutGroup, MotionConfig, animate, motion, useMotionValue, usePresence, useTransform, type Transition } from "motion/react";
+import { AnimatePresence, LayoutGroup, MotionConfig, animate, cubicBezier, motion, useMotionValue, usePresence, useTransform, type MotionValue, type Transition } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { Core, CORE_NAV } from "./Core";
 import { FOUNDATION_TILES, Gallery, RevealProvider, Reveal, MoodMenu, PersonalityContext, PillTabs, usePersonality, type Personality } from "./Foundations";
@@ -272,25 +272,68 @@ const FoldList = forwardRef<HTMLDivElement, { spring: Transition; children: Reac
   );
 });
 
-// The logo: the Zipzap bolt and the lowercase wordmark, drawn at the bolt's scale with the logo's own
-// gap, then the word "skills" on the wordmark's baseline. Nothing moves: it is the anchor of the left column.
-// The word as six letters (drawn in the logo's own coordinates, 36.6 units tall), so each can move.
+// The logo: "zipzap skills", every glyph a curve taken from the final logo in the design file (184 x 32
+// units: the bolt, the word "zipzap", the word "skills"; no font is used). The page opens on the
+// full logo. A moment later the word "zipzap" leaves the way a replaced heading does in the kit
+// (RollingWord): its letters go one after another, each rising a little with a fade and a blur, the
+// last letter first, so the gap opens next to "skills". "skills" follows them to the bolt on the
+// follow spring, a beat behind, so it never runs over a letter that is still visible. Nothing is
+// masked or clipped. Once per load.
+const LOGO_BOLT = "M20.9222 12.7082L29.5376 6.35371L12.3068 32V19.1777L3.69141 25.6463V12.7098L20.9222 0V12.7082Z";
+// The word as six letters, each in its own slice of the logo's coordinates, so each can move.
 const LOGO_LETTERS = [
-  { x: 28.642, w: 20.358, d: "M32.69 27.12V23.41L40.64 13.33H32.87V8.4H48.06V12.11L40.14 22.19H48.24V27.12Z" },
-  { x: 49.0, w: 8.5, d: "M55.87 27.12H50.47V8.4H55.87ZM50.76 6.13Q49.82 5.2 49.82 3.76Q49.82 2.32 50.76 1.38Q51.77 0.45 53.17 0.45Q54.61 0.45 55.55 1.38Q56.52 2.28 56.52 3.76Q56.52 5.23 55.55 6.13Q54.61 7.07 53.17 7.07Q51.77 7.07 50.76 6.13Z" },
-  { x: 57.5, w: 21.3, d: "M63.93 35.22H58.53V8.4H63.93V9.66Q66.17 7.93 69.08 7.93Q72.86 7.93 75.42 10.74Q77.97 13.59 77.97 17.76Q77.97 21.9 75.42 24.78Q72.86 27.59 69.08 27.59Q66.24 27.59 63.93 25.86ZM68.18 13.26Q66.42 13.26 65.21 14.56Q64.01 15.85 64.01 17.8Q64.01 19.67 65.21 20.97Q66.42 22.26 68.18 22.26Q69.91 22.26 71.1 20.97Q72.32 19.71 72.32 17.8Q72.32 15.85 71.12 14.56Q69.91 13.26 68.18 13.26Z" },
-  { x: 78.8, w: 17.15, d: "M79.56 27.12V23.41L87.51 13.33H79.74V8.4H94.93V12.11L87.01 22.19H95.11V27.12Z" },
-  { x: 95.95, w: 21.55, d: "M96.77 17.76Q96.77 13.51 99.29 10.74Q101.81 7.93 105.62 7.93Q108.5 7.93 110.81 9.66V8.4H116.17V27.12H110.81V25.83Q108.57 27.59 105.62 27.59Q101.81 27.59 99.29 24.78Q96.77 21.94 96.77 17.76ZM106.56 13.26Q104.79 13.26 103.59 14.56Q102.38 15.85 102.38 17.73Q102.38 19.67 103.59 20.97Q104.79 22.26 106.56 22.26Q108.29 22.26 109.51 20.97Q110.73 19.67 110.73 17.73Q110.73 15.82 109.51 14.56Q108.29 13.26 106.56 13.26Z" },
-  { x: 117.5, w: 21.672, d: "M124.23 35.22H118.83V8.4H124.23V9.66Q126.47 7.93 129.38 7.93Q133.16 7.93 135.72 10.74Q138.27 13.59 138.27 17.76Q138.27 21.9 135.72 24.78Q133.16 27.59 129.38 27.59Q126.54 27.59 124.23 25.86ZM128.48 13.26Q126.72 13.26 125.51 14.56Q124.31 15.85 124.31 17.8Q124.31 19.67 125.51 20.97Q126.72 22.26 128.48 22.26Q130.21 22.26 131.4 20.97Q132.62 19.71 132.62 17.8Q132.62 15.85 131.42 14.56Q130.21 13.26 128.48 13.26Z" },
+  { x: 33, w: 14.47, d: "M34.864 24V21.12L40.976 13.376H34.992V9.6H46.672V12.448L40.592 20.224H46.832V24H34.864Z" },
+  { x: 47.47, w: 6.55, d: "M52.7435 24H48.5835V9.6H52.7435V24ZM50.6635 7.52C49.8955 7.52 49.2768 7.28533 48.8075 6.816C48.3382 6.34667 48.1035 5.728 48.1035 4.96C48.1035 4.21333 48.3382 3.60533 48.8075 3.136C49.2982 2.64533 49.9168 2.4 50.6635 2.4C51.3888 2.4 51.9968 2.64533 52.4875 3.136C52.9782 3.62667 53.2235 4.23467 53.2235 4.96C53.2235 5.70667 52.9782 6.32533 52.4875 6.816C52.0182 7.28533 51.4102 7.52 50.6635 7.52Z" },
+  { x: 54.02, w: 16.24, d: "M58.954 31.2H54.826V9.6H58.954V10.56C60.106 9.664 61.4287 9.216 62.922 9.216C64.842 9.216 66.4633 9.94133 67.786 11.392C69.1087 12.8427 69.77 14.6453 69.77 16.8C69.77 18.9547 69.1087 20.7573 67.786 22.208C66.4847 23.6373 64.8633 24.352 62.922 24.352C61.4287 24.352 60.106 23.904 58.954 23.008V31.2ZM62.218 13.312C61.3433 13.312 60.586 13.6533 59.946 14.336C59.3273 15.0187 59.018 15.8507 59.018 16.832C59.018 17.792 59.3273 18.6027 59.946 19.264C60.586 19.9253 61.3433 20.256 62.218 20.256C63.114 20.256 63.8713 19.9253 64.49 19.264C65.1087 18.6027 65.418 17.792 65.418 16.832C65.418 15.8507 65.1087 15.0187 64.49 14.336C63.8713 13.6533 63.114 13.312 62.218 13.312Z" },
+  { x: 70.26, w: 12.95, d: "M70.7477 24V21.12L76.8598 13.376H70.8758V9.6H82.5558V12.448L76.4757 20.224H82.7158V24H70.7477Z" },
+  { x: 83.21, w: 16.47, d: "M90.5228 9.216C92.0161 9.216 93.3388 9.664 94.4908 10.56V9.6H98.6188V24H94.4908V23.008C93.3388 23.904 92.0161 24.352 90.5228 24.352C88.5814 24.352 86.9601 23.6373 85.6588 22.208C84.3574 20.7787 83.7068 18.976 83.7068 16.8C83.7068 14.624 84.3574 12.8213 85.6588 11.392C86.9814 9.94133 88.6028 9.216 90.5228 9.216ZM88.0268 16.768C88.0268 17.7493 88.3361 18.5813 88.9548 19.264C89.5734 19.9253 90.3307 20.256 91.2268 20.256C92.1228 20.256 92.8801 19.9253 93.4988 19.264C94.1174 18.5813 94.4268 17.7493 94.4268 16.768C94.4268 15.808 94.1174 14.9973 93.4988 14.336C92.8801 13.6533 92.1228 13.312 91.2268 13.312C90.3307 13.312 89.5734 13.6533 88.9548 14.336C88.3361 14.9973 88.0268 15.808 88.0268 16.768Z" },
+  { x: 99.68, w: 20.12, d: "M104.869 31.2H100.741V9.6H104.869V10.56C106.021 9.664 107.344 9.216 108.837 9.216C110.757 9.216 112.378 9.94133 113.701 11.392C115.024 12.8427 115.685 14.6453 115.685 16.8C115.685 18.9547 115.024 20.7573 113.701 22.208C112.4 23.6373 110.778 24.352 108.837 24.352C107.344 24.352 106.021 23.904 104.869 23.008V31.2ZM108.133 13.312C107.258 13.312 106.501 13.6533 105.861 14.336C105.242 15.0187 104.933 15.8507 104.933 16.832C104.933 17.792 105.242 18.6027 105.861 19.264C106.501 19.9253 107.258 20.256 108.133 20.256C109.029 20.256 109.786 19.9253 110.405 19.264C111.024 18.6027 111.333 17.792 111.333 16.832C111.333 15.8507 111.024 15.0187 110.405 14.336C109.786 13.6533 109.029 13.312 108.133 13.312Z" },
 ];
+const LOGO_SKILLS = "M135.835 13.152L132.027 13.792C131.771 12.9813 131.056 12.576 129.882 12.576C128.773 12.576 128.219 12.8853 128.219 13.504C128.219 13.888 128.603 14.208 129.37 14.464L131.931 15.296C133.403 15.7653 134.459 16.352 135.099 17.056C135.739 17.7387 136.059 18.624 136.059 19.712C136.059 21.2053 135.525 22.3573 134.459 23.168C133.392 23.9573 131.941 24.352 130.107 24.352C128.314 24.352 126.885 23.9787 125.819 23.232C124.752 22.4853 124.123 21.4293 123.931 20.064L127.739 19.52C127.952 20.48 128.773 20.96 130.202 20.96C130.757 20.96 131.205 20.864 131.547 20.672C131.909 20.48 132.09 20.224 132.09 19.904C132.09 19.4347 131.611 19.0613 130.651 18.784L128.027 18.016C126.683 17.632 125.712 17.12 125.115 16.48C124.517 15.8187 124.219 14.944 124.219 13.856C124.219 12.32 124.741 11.168 125.786 10.4C126.832 9.61067 128.251 9.216 130.043 9.216C131.707 9.216 133.04 9.568 134.043 10.272C135.067 10.9547 135.664 11.9147 135.835 13.152ZM137.594 24V0.799999H141.754V15.232L145.818 9.6H150.746L145.722 16.544L151.226 24H146.266L141.754 17.856V24H137.594ZM156.496 24H152.336V9.6H156.496V24ZM154.416 7.52C153.648 7.52 153.029 7.28533 152.56 6.816C152.091 6.34667 151.856 5.728 151.856 4.96C151.856 4.21333 152.091 3.60533 152.56 3.136C153.051 2.64533 153.669 2.4 154.416 2.4C155.141 2.4 155.749 2.64533 156.24 3.136C156.731 3.62667 156.976 4.23467 156.976 4.96C156.976 5.70667 156.731 6.32533 156.24 6.816C155.771 7.28533 155.163 7.52 154.416 7.52ZM162.739 24H158.579V0.799999H162.739V24ZM168.981 24H164.821V0.799999H168.981V24ZM182.359 13.152L178.551 13.792C178.296 12.9813 177.581 12.576 176.408 12.576C175.298 12.576 174.743 12.8853 174.743 13.504C174.743 13.888 175.128 14.208 175.896 14.464L178.456 15.296C179.928 15.7653 180.984 16.352 181.624 17.056C182.264 17.7387 182.584 18.624 182.584 19.712C182.584 21.2053 182.05 22.3573 180.984 23.168C179.917 23.9573 178.466 24.352 176.632 24.352C174.84 24.352 173.41 23.9787 172.344 23.232C171.277 22.4853 170.648 21.4293 170.456 20.064L174.264 19.52C174.477 20.48 175.298 20.96 176.728 20.96C177.282 20.96 177.73 20.864 178.072 20.672C178.434 20.48 178.616 20.224 178.616 19.904C178.616 19.4347 178.135 19.0613 177.176 18.784L174.551 18.016C173.208 17.632 172.237 17.12 171.64 16.48C171.042 15.8187 170.743 14.944 170.743 13.856C170.743 12.32 171.266 11.168 172.312 10.4C173.357 9.61067 174.775 9.216 176.568 9.216C178.232 9.216 179.565 9.568 180.568 10.272C181.592 10.9547 182.189 11.9147 182.359 13.152Z";
+const LOGO_K = 22 / 32; // logo units to px at the header's size
+const WORD_W = (119.8 - 33) * LOGO_K; // the room the word takes, up to the middle of the space before "skills"
+/** One letter of the word. Its whole exit is read from the shared clock (ms since the word began to
+ *  leave), so a re-render of the header mid-way can never restart it or leave it half done. */
+function LogoLetter({ l, clock, at, travel, blur, ease }: { l: (typeof LOGO_LETTERS)[number]; clock: MotionValue<number>; at: number; travel: number; blur: number; ease: (v: number) => number }) {
+  const k = useTransform(clock, (ms) => ease(Math.min(1, Math.max(0, (ms - at) / LETTER_MS))));
+  const y = useTransform(k, (v) => -travel * v);
+  const opacity = useTransform(k, (v) => 1 - v);
+  const filter = useTransform(k, (v) => `blur(${(blur * v).toFixed(2)}px)`);
+  return (
+    <motion.svg viewBox={`${l.x} 0 ${l.w} 32`} style={{ width: l.w * LOGO_K, y, opacity, filter }}>
+      <path d={l.d} />
+    </motion.svg>
+  );
+}
+const LETTER_MS = 180; // the kit's text exit
 function Logo() {
+  const p = usePersonality();
+  const travel = Math.round(22 * p.textTravel * 0.045); // in proportion to the type size, like any text
+  const step = p.stagger * 0.5; // ms between letters
+  const last = LOGO_LETTERS.length - 1;
+  const clock = useMotionValue(0);
+  const [ease] = useState(() => cubicBezier(...(p.easeOut as [number, number, number, number])));
+  const width = useMotionValue(WORD_W);
+  useEffect(() => {
+    const runs: { stop: () => void }[] = [];
+    const total = step * last + LETTER_MS;
+    const timer = window.setTimeout(() => {
+      runs.push(animate(clock, total, { duration: p.ms(total) / 1000, ease: "linear" }));
+      runs.push(animate(width, 0, { ...p.follow("medium"), delay: p.delay(step * 2) }));
+    }, 1600);
+    return () => { window.clearTimeout(timer); runs.forEach((r) => r.stop()); };
+    // once per load: later changes of mood or speed must not replay it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <span className="pg__logo" role="img" aria-label="Zipzap skills">
-      <svg className="pg__logo-mark" viewBox="0 0 28.642 35.884" aria-hidden><path d="M0 14.298V28.853L19.15 14.298V0Z" /><path d="M9.492 21.329V35.884L28.642 7.031Z" /></svg>
-      <span className="pg__logo-letters" aria-hidden>
-        {LOGO_LETTERS.map((l, i) => <svg key={i} viewBox={`${l.x} 0 ${l.w} 36.6`} style={{ width: l.w * (22.44 / 36.6) }}><path d={l.d} /></svg>)}
-      </span>
-      <span className="pg__logo-name" aria-hidden>skills</span>
+      <svg className="pg__logo-mark" viewBox="0 0 33 32" aria-hidden><path d={LOGO_BOLT} /></svg>
+      <motion.span className="pg__logo-word" aria-hidden style={{ width }}>
+        <span className="pg__logo-letters">
+          {LOGO_LETTERS.map((l, i) => <LogoLetter key={i} l={l} clock={clock} at={step * (last - i)} travel={travel} blur={p.blur * 0.3} ease={ease} />)}
+        </span>
+      </motion.span>
+      <svg className="pg__logo-name" viewBox="119.8 0 64.2 32" aria-hidden><path d={LOGO_SKILLS} /></svg>
     </span>
   );
 }
