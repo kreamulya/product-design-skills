@@ -33,7 +33,7 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .pg__ctl-dim { color: #8d8d8d; }
 /* the GitHub link: same height and hover as the other controls in the bar */
 .pg__gh { text-decoration: none; }
-.pg__gh-mark { width: 18px; height: 18px; display: block; color: #202020; }
+.pg__gh-mark { width: 18px; height: 18px; display: block; color: #202020; opacity: 0.6; }
 .pg__gh-count { min-width: 1ch; opacity: 0; transition: opacity 200ms ease; }
 .pg__gh-count.is-in { opacity: 1; }
 .pg__ctl-val { font-variant-numeric: tabular-nums; }
