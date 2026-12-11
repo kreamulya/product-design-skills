@@ -19,6 +19,7 @@ import {
   PersonalityContext,
   Spinner,
   SwapIcon,
+  TileSpeed,
   icon,
   morphSpring,
   usePersonality,
@@ -115,14 +116,13 @@ export function Core() {
 // One mood: what it is for, then its curve: how a typical move in this mood gets from its start to
 // its end over time. It is the mood's medium spring, sampled from the generator the animations run
 // on; all four share one time axis, so a slower mood is a longer curve and a swing is a bump over
-// the line. No labels and no numbers. To the right of the curve a dot rides that same spring up
-// and down between the two lines, over and over, so the mood is seen moving, not only drawn.
+// the line. No labels and no numbers. A black dot with a white outline travels along that line in
+// real time, over and over, so the mood is seen moving at its own pace, not only drawn.
 const SPAN = 800; // ms on the time axis
 const GW = 576;
 const GH = 300;
 const PAD = 4;
-const DOT = GW - 20; // the dot's column
-const END = GW - 76; // where the curve's time axis ends
+const END = GW - PAD - 12; // where the curve's time axis ends: room for the dot at rest
 const Y0 = GH - 60; // start: as far from the bottom edge as the end line is from the top
 const Y1 = 60; // end: room above it for the overshoot
 const gx = (t: number) => PAD + t * (END - PAD); // t: 0 to 1 along the axis
@@ -132,29 +132,56 @@ function MoodBlock({ mood }: { mood: Personality }) {
   const sp = tokens.personality[mood].spring.medium;
   const { speed } = usePersonality();
   const still = useReducedMotion();
-  const d = useMemo(() => {
+  const { d, at } = useMemo(() => {
     // tight rest thresholds: at the defaults the generator snaps to the end value while the curve is
     // still a hair off it, which draws a small notch in the tail of a bouncy spring
     const g = springCurve({ keyframes: [0, 1], visualDuration: sp.duration / 1000, bounce: sp.bounce, restDelta: 0.00001, restSpeed: 0.00001 });
     let path = "";
-    for (let ms = 0; ms <= SPAN; ms += 6) path += `${ms ? "L" : "M"}${gx(ms / SPAN).toFixed(1)} ${gy(g.next(ms).value as number).toFixed(1)}`;
-    return path;
+    const values: number[] = [];
+    for (let ms = 0; ms <= SPAN; ms += 6) {
+      const value = g.next(ms).value as number;
+      values.push(value);
+      path += `${ms ? "L" : "M"}${gx(ms / SPAN).toFixed(1)} ${gy(value).toFixed(1)}`;
+    }
+    // the curve's value at any ms, between two samples
+    const at = (ms: number) => {
+      const i = Math.min(values.length - 1, Math.max(0, ms / 6));
+      const a = Math.floor(i);
+      const b = Math.min(values.length - 1, a + 1);
+      return values[a] + (values[b] - values[a]) * (i - a);
+    };
+    return { d: path, at };
   }, [sp.duration, sp.bounce]);
-  // the loop: started by hand on mount (a declarative mount animation would be skipped on open),
-  // one value retargeted each time, a rest at each end
-  const v = useMotionValue(0);
-  const cy = useTransform(v, gy);
+  // the loop: started by hand on mount (a declarative mount animation would be skipped on open).
+  // One clock (ms along the time axis) runs in real time, so the dot is on the line at every frame;
+  // it rests at the end, fades, goes back to the start unseen and fades in again.
+  const clock = useMotionValue(still ? SPAN : 0);
+  const seen = useMotionValue(1);
+  const cx = useTransform(clock, (ms) => gx(ms / SPAN));
+  const cy = useTransform(clock, (ms) => gy(at(ms)));
   useEffect(() => {
-    if (still) return;
-    let to = 1;
+    if (still) { clock.set(SPAN); seen.set(1); return; }
+    let alive = true;
     let run: { stop: () => void } | undefined;
-    let timer = window.setTimeout(function step() {
-      run = animate(v, to, { type: "spring", visualDuration: sp.duration / 1000 / speed, bounce: sp.bounce });
-      to = to ? 0 : 1;
-      timer = window.setTimeout(step, (sp.duration + 900) / speed);
-    }, 500);
-    return () => { window.clearTimeout(timer); run?.stop(); };
-  }, [speed, still, sp.duration, sp.bounce, v]);
+    let timer = 0;
+    const wait = (ms: number) => new Promise<void>((r) => { timer = window.setTimeout(r, ms / speed); });
+    (async () => {
+      clock.set(0);
+      await wait(500);
+      while (alive) {
+        run = animate(clock, SPAN, { duration: SPAN / 1000 / speed, ease: "linear" });
+        await wait(SPAN + 900);
+        if (!alive) break;
+        run = animate(seen, 0, { duration: 0.15 / speed });
+        await wait(200);
+        if (!alive) break;
+        clock.set(0);
+        run = animate(seen, 1, { duration: 0.2 / speed });
+        await wait(600);
+      }
+    })();
+    return () => { alive = false; window.clearTimeout(timer); run?.stop(); seen.set(1); };
+  }, [speed, still, at, clock, seen]);
   return (
     <Mark at={`moods/${NAMES[mood]}`}>
       <h3>{NAMES[mood]}</h3>
@@ -164,7 +191,7 @@ function MoodBlock({ mood }: { mood: Personality }) {
           <line x1={PAD} x2={GW - PAD} y1={Y0} y2={Y0} className="core__graph-axis" />
           <line x1={PAD} x2={GW - PAD} y1={Y1} y2={Y1} className="core__graph-target" />
           <path d={d} className="core__graph-line" />
-          <motion.circle cx={DOT} cy={cy} r={10} className="core__graph-dot" />
+          <motion.circle cx={cx} cy={cy} r={8} className="core__graph-dot" style={{ opacity: seen }} />
         </svg>
       </figure>
     </Mark>
@@ -182,6 +209,7 @@ function Compare({ title, text, lane, interactive, layout = "rows" }: { title: s
       <h3>{title}</h3>
       <p>{text}</p>
       <figure className="core__frame">
+        <TileSpeed className={interactive ? "core__speed core__speed--alone" : "core__speed"} />
         {!interactive && (
           <PlayButton onClick={() => setRun((r) => r + 1)} />
         )}

@@ -1,17 +1,17 @@
 // Playground: top tabs. Core (why motion has a personality, and the four moods side by side)
 // and Showcase: one scrolling page of live UI, Foundations (how single elements move) then Templates
-// (product moments on a phone, built from those foundations), with a side nav over both. Mood and
-// speed live in the top bar. Test reduced motion with the OS setting (macOS: System Settings >
+// (product moments on a phone, built from those foundations), with a side nav over both. Mood lives
+// in the top bar; speed is one global setting shown inside every tile on hover. Test reduced motion with the OS setting (macOS: System Settings >
 // Accessibility > Display > Reduce motion).
 
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, LayoutGroup, MotionConfig, animate, cubicBezier, motion, useMotionValue, usePresence, useTransform, type MotionValue, type Transition } from "motion/react";
+import { AnimatePresence, LayoutGroup, MotionConfig, animate, motion, useMotionValue, usePresence, useTransform, type Transition } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { Core, CORE_NAV } from "./Core";
-import { FOUNDATION_TILES, Gallery, RevealProvider, Reveal, MoodMenu, PersonalityContext, PillTabs, SpeedContext, SpeedToggle, usePersonality, type Personality } from "./Foundations";
+import { FOUNDATION_TILES, Gallery, RevealProvider, Reveal, MoodMenu, PersonalityContext, PillTabs, SpeedContext, SpeedSetContext, usePersonality, type Personality } from "./Foundations";
 import { TEMPLATE_TILES } from "./Templates";
 
-// The repository link in the top bar: the GitHub mark and the star count, nothing else. The count is read once per load from
+// The repository link in the top bar, the page's main call to action: a black button with the GitHub mark and the star count, nothing else. The count is read once per load from
 // GitHub's public API; until it arrives, and if it never does, the link shows without a number
 // and keeps its width reserved, so nothing in the bar shifts when the number fades in.
 const REPO = "kreamulya/product-design-skills";
@@ -27,7 +27,7 @@ function GitHubStars() {
     return () => ctl.abort();
   }, []);
   return (
-    <a className="fd__btn fd__btn--ghost pg__ctl pg__gh" href={`https://github.com/${REPO}`} target="_blank" rel="noreferrer" aria-label={stars === null ? "Star on GitHub" : `Star on GitHub, ${stars} stars`}>
+    <a className="fd__btn fd__btn--primary pg__ctl pg__gh" href={`https://github.com/${REPO}`} target="_blank" rel="noreferrer" aria-label={stars === null ? "Star on GitHub" : `Star on GitHub, ${stars} stars`}>
       <svg className="pg__gh-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
       </svg>
@@ -159,11 +159,11 @@ export function App() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <SpeedToggle value={speed} onChange={setSpeed} />
             <GitHubStars />
           </div>
         </header>
         <SpeedContext.Provider value={speed}>
+        <SpeedSetContext.Provider value={setSpeed}>
         <main className="pg__main">
           <motion.div key={view} ref={shell} className="pg__shell" style={{ opacity: shellOpacity }}>
             {/* the same side nav on both: the tiles of the Showcase, the sections of the Core article */}
@@ -197,6 +197,7 @@ export function App() {
             </PersonalityContext.Provider>
           </motion.div>
         </main>
+        </SpeedSetContext.Provider>
         </SpeedContext.Provider>
       </div>
     </MotionConfig>
@@ -276,12 +277,8 @@ const FoldList = forwardRef<HTMLDivElement, { spring: Transition; children: Reac
   );
 });
 
-// The header's logo. The page opens on the full Zipzap logo (the bolt and the word, at the logo's
-// own spacing) with the skill's name after it on the same baseline. A moment later the word leaves
-// the way a replaced heading does in the kit (RollingWord): its letters go one after another, each
-// rising a little with a fade and a blur, the last letter first, so the gap opens next to the name.
-// The name follows them to the bolt on the follow spring, a beat behind, so it never runs over a
-// letter that is still visible. Nothing is masked or clipped. Once per load.
+// The logo: the Zipzap bolt and the lowercase wordmark, drawn at the bolt's scale with the logo's own
+// gap. Nothing else in it and nothing moves: it is the anchor of the left column.
 // The word as six letters (drawn in the logo's own coordinates, 36.6 units tall), so each can move.
 const LOGO_LETTERS = [
   { x: 28.642, w: 20.358, d: "M32.69 27.12V23.41L40.64 13.33H32.87V8.4H48.06V12.11L40.14 22.19H48.24V27.12Z" },
@@ -291,50 +288,13 @@ const LOGO_LETTERS = [
   { x: 95.95, w: 21.55, d: "M96.77 17.76Q96.77 13.51 99.29 10.74Q101.81 7.93 105.62 7.93Q108.5 7.93 110.81 9.66V8.4H116.17V27.12H110.81V25.83Q108.57 27.59 105.62 27.59Q101.81 27.59 99.29 24.78Q96.77 21.94 96.77 17.76ZM106.56 13.26Q104.79 13.26 103.59 14.56Q102.38 15.85 102.38 17.73Q102.38 19.67 103.59 20.97Q104.79 22.26 106.56 22.26Q108.29 22.26 109.51 20.97Q110.73 19.67 110.73 17.73Q110.73 15.82 109.51 14.56Q108.29 13.26 106.56 13.26Z" },
   { x: 117.5, w: 21.672, d: "M124.23 35.22H118.83V8.4H124.23V9.66Q126.47 7.93 129.38 7.93Q133.16 7.93 135.72 10.74Q138.27 13.59 138.27 17.76Q138.27 21.9 135.72 24.78Q133.16 27.59 129.38 27.59Q126.54 27.59 124.23 25.86ZM128.48 13.26Q126.72 13.26 125.51 14.56Q124.31 15.85 124.31 17.8Q124.31 19.67 125.51 20.97Q126.72 22.26 128.48 22.26Q130.21 22.26 131.4 20.97Q132.62 19.71 132.62 17.8Q132.62 15.85 131.42 14.56Q130.21 13.26 128.48 13.26Z" },
 ];
-const LOGO_K = 22.44 / 36.6; // logo units to px at the header's size
-const WORD_W = 67.8;
-/** One letter of the word. Its whole exit is read from the shared clock (ms since the word began to
- *  leave), so a re-render of the header mid-way can never restart it or leave it half done. */
-function LogoLetter({ l, clock, at, travel, blur, ease }: { l: (typeof LOGO_LETTERS)[number]; clock: MotionValue<number>; at: number; travel: number; blur: number; ease: (v: number) => number }) {
-  const k = useTransform(clock, (ms) => ease(Math.min(1, Math.max(0, (ms - at) / LETTER_MS))));
-  const y = useTransform(k, (v) => -travel * v);
-  const opacity = useTransform(k, (v) => 1 - v);
-  const filter = useTransform(k, (v) => `blur(${(blur * v).toFixed(2)}px)`);
-  return (
-    <motion.svg viewBox={`${l.x} 0 ${l.w} 36.6`} style={{ width: l.w * LOGO_K, y, opacity, filter }}>
-      <path d={l.d} />
-    </motion.svg>
-  );
-}
-const LETTER_MS = 180; // the kit's text exit
 function Logo() {
-  const p = usePersonality();
-  const travel = Math.round(22 * p.textTravel * 0.045); // in proportion to the type size, like any text
-  const step = p.stagger * 0.5; // ms between letters
-  const last = LOGO_LETTERS.length - 1;
-  const clock = useMotionValue(0);
-  const [ease] = useState(() => cubicBezier(...(p.easeOut as [number, number, number, number])));
-  const width = useMotionValue(WORD_W);
-  useEffect(() => {
-    const runs: { stop: () => void }[] = [];
-    const total = step * last + LETTER_MS;
-    const timer = window.setTimeout(() => {
-      runs.push(animate(clock, total, { duration: p.ms(total) / 1000, ease: "linear" }));
-      runs.push(animate(width, 0, { ...p.follow("medium"), delay: p.delay(step * 2) }));
-    }, 1600);
-    return () => { window.clearTimeout(timer); runs.forEach((r) => r.stop()); };
-    // once per load: later changes of mood or speed must not replay it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   return (
-    <span className="pg__logo" role="img" aria-label="Zipzap motion skill">
+    <span className="pg__logo" role="img" aria-label="Zipzap">
       <svg className="pg__logo-mark" viewBox="0 0 28.642 35.884" aria-hidden><path d="M0 14.298V28.853L19.15 14.298V0Z" /><path d="M9.492 21.329V35.884L28.642 7.031Z" /></svg>
-      <motion.span className="pg__logo-word" aria-hidden style={{ width }}>
-        <span className="pg__logo-letters">
-          {LOGO_LETTERS.map((l, i) => <LogoLetter key={i} l={l} clock={clock} at={step * (last - i)} travel={travel} blur={p.blur * 0.3} ease={ease} />)}
-        </span>
-      </motion.span>
-      <span className="pg__logo-name" aria-hidden>/motion-skill</span>
+      <span className="pg__logo-letters" aria-hidden>
+        {LOGO_LETTERS.map((l, i) => <svg key={i} viewBox={`${l.x} 0 ${l.w} 36.6`} style={{ width: l.w * (22.44 / 36.6) }}><path d={l.d} /></svg>)}
+      </span>
     </span>
   );
 }

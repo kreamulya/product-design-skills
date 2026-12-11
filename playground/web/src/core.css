@@ -1,7 +1,7 @@
 /* Core: a quiet document. One 608 px column, Inter, two text colors (#202020, #646464), headings at
    20 / 16 / 14 px medium; demos sit in light grey cards (radius 20, no border or shadow). */
 .core { overflow-y: auto; overflow-x: hidden; color: #202020; font-size: 16px; line-height: 26px; }
-.core__doc { width: 640px; max-width: calc(100% - 64px); margin: 0 auto; padding: 48px 0 140px; }
+.core__doc { width: 720px; max-width: calc(100% - 64px); margin: 0 auto; padding: 48px 0 140px; }
 .core__doc h1, .core__doc h2, .core__doc h3, .core__doc p { margin: 0; }
 .core__doc h1 { font-size: 36px; line-height: 42px; font-weight: 600; letter-spacing: -0.02em; }
 .core__doc h2 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; margin-top: 136px; }
@@ -14,9 +14,12 @@
 .core__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .core__lead { margin-top: 16px !important; font-size: 18px; line-height: 28px; }
 
-/* example cards are wider than the text column, centered on it; a mood's curve card keeps the column's width */
-.core__frame { --w: min(960px, calc(100vw - 64px)); width: var(--w); margin: 28px 0 0 calc((100% - var(--w)) / 2); position: relative; background: #f9f9f9; border-radius: 24px; }
+/* one grid: every card is exactly as wide as the text column, never wider */
+.core__frame { --w: min(720px, calc(100vw - 64px)); width: 100%; margin: 28px 0 0 0; position: relative; background: #f9f9f9; border-radius: 24px; }
 /* Play floats in the corner and pushes nothing; the card's padding keeps the content clear of it */
+/* the speed setting sits left of Play, or in Play's corner on a card that has none */
+.core__speed { position: absolute; top: 18px; right: 60px; z-index: 2; }
+.core__speed--alone { right: 16px; }
 .core__play.fd__btn { position: absolute; top: 16px; right: 16px; z-index: 2; width: 36px; height: 36px; padding: 0; border-radius: 18px; }
 
 /* every example card has the same height, whatever its layout */
@@ -24,9 +27,8 @@
 /* one row per mood, stacked, so the same action lines up and the eye compares straight down */
 /* the card is wider than the text and centered on it: --in is how far the text column starts inside the card's padding.
    The label column takes that width, so the squares start on the same line as the headings and text, and end on it too */
-.core__lanes { --in: max(88px, calc((var(--w) - 640px) / 2 - 40px)); }
+.core__lanes { --in: 88px; }
 .core__lane { display: grid; grid-template-columns: var(--in) minmax(0, 1fr); align-items: center; min-width: 0; min-height: 0; }
-.core__lanes--rows .core__lane { padding-right: max(0px, calc((var(--w) - 640px) / 2 - 40px)); }
 .core__lane + .core__lane { border-top: 1px solid rgba(0, 0, 0, 0.05); }
 .core__lane-name { font-size: 15px; color: #646464; }
 .core__lane-stage { height: 100%; position: relative; }
@@ -57,7 +59,7 @@
 .core__graph { display: block; width: 100%; height: auto; overflow: visible; }
 .core__graph-axis { stroke: rgba(0, 0, 0, 0.08); stroke-width: 1; }
 .core__graph-target { stroke: rgba(0, 0, 0, 0.14); stroke-width: 1; stroke-dasharray: 3 5; }
-.core__graph-dot { fill: #7c7c7c; }
+.core__graph-dot { fill: #202020; stroke: #f9f9f9; stroke-width: 3; }
 .core__graph-line { fill: none; stroke: #202020; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 /* spacing by proximity: a heading, its text and its card are one group, close together (24 to 28 px);
    groups stand far apart (104 px before a block, 136 px before a new part of the page) */

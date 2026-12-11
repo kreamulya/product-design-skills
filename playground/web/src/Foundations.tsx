@@ -39,6 +39,7 @@ export const NO_BLUR = "blur(0em)";
 
 export const PersonalityContext = createContext<Personality>("balanced");
 export const SpeedContext = createContext<number>(1);
+export const SpeedSetContext = createContext<(v: number) => void>(() => {});
 
 /** The current personality's motion values. `fixed` pins a personality (the docs' own chrome). */
 // Calm surfaces in the playground: the curve its sheets always had (leaves fast, settles long).
@@ -235,6 +236,7 @@ export function Tile({ title, replayable, render, action, tileKey }: TileDef & {
     <section className="fd__tile" data-tile={tileKey}>
       <div className="fd__tile-head">
         <span className="fd__tile-title">{title}</span>
+        <TileSpeed />
         {replayable && <PressButton variant="ghost" onClick={() => setK((x) => x + 1)}>Replay</PressButton>}
         {action}
       </div>
@@ -331,6 +333,15 @@ export function MoodMenu({ value, onChange }: { value: Personality; onChange: (v
 
 // Speed: one button that steps 1x, 0.5x, 0.25x and round again. The value swaps like a word.
 export const SPEED_STEPS = [1, 0.5, 0.25] as const;
+/** The speed setting as it shows inside a tile or an example card: one global value, changed from
+ *  wherever the pointer is. Hidden until its tile is hovered or focused; it stays visible while the
+ *  speed is slowed, so a slowed page always says so, and on touch screens. */
+export function TileSpeed({ className = "" }: { className?: string }) {
+  const value = useContext(SpeedContext);
+  const set = useContext(SpeedSetContext);
+  return <span className={`fd__tile-speed${value !== 1 ? " is-slowed" : ""} ${className}`}><SpeedToggle value={value} onChange={set} /></span>;
+}
+
 export function SpeedToggle({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const next = SPEED_STEPS[(SPEED_STEPS.indexOf(value as (typeof SPEED_STEPS)[number]) + 1) % SPEED_STEPS.length];
   return (

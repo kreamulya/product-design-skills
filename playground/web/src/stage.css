@@ -5,17 +5,12 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 
 .pg { display: flex; flex-direction: column; height: 100%; }
 .pg__top { flex-shrink: 0; height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 32px; }
-/* the logo: the bolt (22 px), the word "zipzap" at the bolt's scale (it is wiped away after a moment) and the
-   skill's name, a step smaller and lighter than the word, on the word's baseline (16.65 px under the top).
-   The word's letters leave one by one; nothing is masked or clipped. */
+/* the logo: the bolt (22 px) and the word "zipzap" at the bolt's scale; it sits in the left column, over the side nav */
 .pg__logo { display: inline-flex; align-items: flex-start; justify-self: start; height: 22px; }
 .pg__logo svg { display: block; fill: #202020; }
 .pg__logo-mark { height: 22px; width: auto; flex-shrink: 0; }
-.pg__logo-word { display: block; flex-shrink: 0; height: 23px; }
-/* the letters keep their places while the word's room closes behind them: the row never shrinks or wraps */
 .pg__logo-letters { display: flex; width: 67.8px; }
 .pg__logo-letters svg { display: block; flex: none; height: 22.44px; overflow: visible; }
-.pg__logo-name { margin: 1.2px 0 0 6px; font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: #202020; white-space: nowrap; }
 /* gliding pill tabs (top bar, Core speed switch): the pill sits under every label */
 .pills { position: relative; display: flex; gap: 4px; isolation: isolate; }
 .pills__item { position: relative; font: inherit; font-size: 14px; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #8d8d8d; cursor: pointer; transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
@@ -32,8 +27,10 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 @media (hover: hover) and (pointer: fine) { .pg__ctl.fd__btn:hover { background: rgba(0, 0, 0, 0.04); } }
 .pg__ctl-dim { color: #8d8d8d; }
 /* the GitHub link: same height and hover as the other controls in the bar */
-.pg__gh { text-decoration: none; }
-.pg__gh-mark { width: 18px; height: 18px; display: block; color: #202020; opacity: 0.6; }
+/* the main call to action of the bar: the one black button on it */
+.pg__ctl.pg__gh.fd__btn { text-decoration: none; margin-left: 8px; padding: 0 12px 0 10px; gap: 8px; color: #fff; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .pg__ctl.pg__gh.fd__btn:hover { background: #2a2a2a; } }
+.pg__gh-mark { width: 18px; height: 18px; display: block; color: #fff; }
 .pg__gh-count { min-width: 1ch; opacity: 0; transition: opacity 200ms ease; }
 .pg__gh-count.is-in { opacity: 1; }
 .pg__ctl-val { font-variant-numeric: tabular-nums; }
@@ -49,6 +46,9 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .pg__shell > .pg__page { flex: 1; min-width: 0; }
 /* the side nav floats over the left margin: the page stays centered in the window, not in what is left of it */
 .pg__side { position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: 220px; display: flex; }
+/* the left column has an edge: one hairline from the top of the window down, so the logo above the nav belongs to it.
+   It is on the shell, not on the nav, so the nav's reveal does not move or blur it */
+.pg__shell:has(> .pg__side)::before { content: ""; position: absolute; left: 220px; top: -56px; bottom: 0; width: 1px; background: rgba(0, 0, 0, 0.06); z-index: 1; pointer-events: none; }
 /* the same column on every page that shows tiles (Showcase with its side nav, Playground without one) */
 .pg__shell .pg__page .fd { padding-left: 236px; padding-right: 236px; }
 .pg__shell .pg__page .fd__head, .pg__shell .pg__page .fd__grid { max-width: 1040px; }
@@ -68,9 +68,8 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .side__text { position: relative; }
 /* Core: the article keeps its centered column; its wide cards stop short of the nav, and the nav goes
    when the text column itself would reach it */
-.pg__side--core + .pg__page .core__frame { --w: max(640px, min(960px, calc(100vw - 472px))); }
-@media (max-width: 1120px) { .pg__side--core { display: none; } .pg__side--core + .pg__page .core__frame { --w: min(960px, calc(100vw - 64px)); } }
-@media (max-width: 860px) { .pg__side { display: none; } .pg__shell .pg__page .fd { padding-left: 32px; } }
+@media (max-width: 1240px) { .pg__side--core { display: none; } .pg__shell:has(> .pg__side--core)::before { display: none; } }
+@media (max-width: 860px) { .pg__side { display: none; } .pg__shell::before { display: none !important; } .pg__shell .pg__page .fd { padding-left: 32px; } }
 
 /* Stage */
 .pg__stage { display: grid; place-items: center; overflow: hidden; }
@@ -218,6 +217,10 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .fd button { -webkit-tap-highlight-color: transparent; }
 .fd__tile-head { display: flex; align-items: center; gap: 10px; padding: 22px 24px 0 24px; min-height: 44px; }
 .fd__tile-title { font-size: 15px; font-weight: 400; color: #202020; flex: 1; }
+/* the global speed setting, inside the tile: there on hover or focus, while slowed, and on touch screens */
+.fd__tile-speed { display: inline-flex; opacity: 0; transition: opacity 150ms ease; }
+.fd__tile:hover .fd__tile-speed, .fd__tile:focus-within .fd__tile-speed, .core__frame:hover .fd__tile-speed, .core__frame:focus-within .fd__tile-speed, .fd__tile-speed.is-slowed { opacity: 1; }
+@media (hover: none) { .fd__tile-speed { opacity: 1; } }
 .fd__tile-hint { font-size: 14px; color: #8d8d8d; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd__tile-stage { flex: 1; display: grid; place-items: center; padding: 28px; position: relative; }
 
