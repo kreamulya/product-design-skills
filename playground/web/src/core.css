@@ -61,8 +61,8 @@
 .core__graph-target { stroke: rgba(0, 0, 0, 0.14); stroke-width: 1; stroke-dasharray: 3 5; }
 .core__graph-dot { fill: #7c7c7c; }
 .core__graph-line { fill: none; stroke: #202020; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-/* the whole curve, pale; the dark one over it is clipped to how far the dot has gone */
-.core__graph-line--rest { stroke: rgba(0, 0, 0, 0.12); }
+/* the whole curve, pale and opaque (nothing behind shows through it); the dark one over it is dashed to the share the dot has gone */
+.core__graph-line--rest { stroke: #dcdcdc; }
 /* spacing by proximity: a heading, its text and its card are one group, close together (24 to 28 px);
    groups stand far apart (104 px before a block, 136 px before a new part of the page) */
 

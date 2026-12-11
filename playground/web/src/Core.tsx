@@ -119,7 +119,7 @@ export function Core() {
 // on; all four share one time axis, so a slower mood is a longer curve and a swing is a bump over
 // the line. No labels and no numbers. To the right of the curve a dot rides that same spring up
 // and down between the two lines, over and over, so the mood is seen moving, not only drawn. The
-// curve itself is pale and fills in dark as the dot goes: the end of the fill is where the dot is.
+// curve itself is pale and fills in dark as the dot goes: as much of the line as of the dot's way.
 const SPAN = 800; // ms on the time axis
 const GW = 576;
 const GH = 300;
@@ -135,51 +135,34 @@ function MoodBlock({ mood }: { mood: Personality }) {
   const sp = tokens.personality[mood].spring.medium;
   const { speed } = usePersonality();
   const still = useReducedMotion();
-  const { d, at } = useMemo(() => {
+  const d = useMemo(() => {
     // tight rest thresholds: at the defaults the generator snaps to the end value while the curve is
     // still a hair off it, which draws a small notch in the tail of a bouncy spring
     const g = springCurve({ keyframes: [0, 1], visualDuration: sp.duration / 1000, bounce: sp.bounce, restDelta: 0.00001, restSpeed: 0.00001 });
     let path = "";
-    const values: number[] = [];
-    for (let ms = 0; ms <= SPAN; ms += 6) {
-      const value = g.next(ms).value as number;
-      values.push(value);
-      path += `${ms ? "L" : "M"}${gx(ms / SPAN).toFixed(1)} ${gy(value).toFixed(1)}`;
-    }
-    // the curve's value at any ms, between two samples
-    const at = (ms: number) => {
-      const i = Math.min(values.length - 1, Math.max(0, ms / 6));
-      const a = Math.floor(i);
-      const b = Math.min(values.length - 1, a + 1);
-      return values[a] + (values[b] - values[a]) * (i - a);
-    };
-    return { d: path, at };
+    for (let ms = 0; ms <= SPAN; ms += 6) path += `${ms ? "L" : "M"}${gx(ms / SPAN).toFixed(1)} ${gy(g.next(ms).value as number).toFixed(1)}`;
+    return path;
   }, [sp.duration, sp.bounce]);
-  // The loop: started by hand on mount (a declarative mount animation would be skipped on open), a
-  // rest at each end. Two values move together: `tip`, how far along the time axis the curve is
-  // filled (ms), and `v`, where the dot is. On the way up time runs and the dot takes the curve's
-  // value at that time, so the end of the fill and the dot are always at the same height. On the
-  // way back the dot rides the mood's spring down and the fill goes back with it, the same share.
+  // The loop: started by hand on mount (a declarative mount animation would be skipped on open),
+  // one value retargeted each time, a rest at each end. The same value fills the curve: the share
+  // of the way the dot has gone is the share of the line that is dark, so the dot and the fill
+  // leave together and arrive together, up and back.
   const v = useMotionValue(still ? 1 : 0);
-  const tip = useMotionValue(still ? SPAN : 0);
   const cy = useTransform(v, gy);
-  const fill = useTransform(tip, (ms) => (ms <= 0 ? 0 : gx(ms / SPAN))); // nothing of the start cap shows while empty
+  const share = useTransform(v, (x) => Math.min(1, Math.max(0, x)));
+  const dash = useTransform(share, (x) => `${x} 1`);
+  const seen = useTransform(share, (x) => (x > 0.002 ? 1 : 0)); // an empty dash still draws its round cap
   useEffect(() => {
-    if (still) { v.set(1); tip.set(SPAN); return; }
-    let up = true;
+    if (still) { v.set(1); return; }
+    let to = 1;
     let run: { stop: () => void } | undefined;
     let timer = window.setTimeout(function step() {
-      run?.stop();
-      if (up) {
-        run = animate(tip, SPAN, { duration: (SPAN - tip.get()) / 1000 / speed, ease: "linear", onUpdate: (ms) => v.set(at(ms)) });
-      } else {
-        run = animate(v, 0, { type: "spring", visualDuration: sp.duration / 1000 / speed, bounce: sp.bounce, onUpdate: (x) => tip.set(Math.min(1, Math.max(0, x)) * SPAN) });
-      }
-      timer = window.setTimeout(step, ((up ? SPAN : sp.duration) + 900) / speed);
-      up = !up;
+      run = animate(v, to, { type: "spring", visualDuration: sp.duration / 1000 / speed, bounce: sp.bounce });
+      to = to ? 0 : 1;
+      timer = window.setTimeout(step, (sp.duration + 900) / speed);
     }, 500);
     return () => { window.clearTimeout(timer); run?.stop(); };
-  }, [speed, still, sp.duration, sp.bounce, at, v, tip]);
+  }, [speed, still, sp.duration, sp.bounce, v]);
   return (
     <Mark at={`moods/${NAMES[mood]}`}>
       <h3>{NAMES[mood]}</h3>
@@ -188,9 +171,8 @@ function MoodBlock({ mood }: { mood: Personality }) {
         <svg className="core__graph" viewBox={`0 0 ${GW} ${GH}`} role="img" aria-label={`${NAMES[mood]}: the curve of a typical move`}>
           <line x1={PAD} x2={GW - PAD} y1={Y0} y2={Y0} className="core__graph-axis" />
           <line x1={PAD} x2={GW - PAD} y1={Y1} y2={Y1} className="core__graph-target" />
-          <clipPath id={`fill-${mood}`}><motion.rect x={0} y={-60} height={GH + 120} style={{ width: fill }} /></clipPath>
           <path d={d} className="core__graph-line core__graph-line--rest" />
-          <path d={d} className="core__graph-line" clipPath={`url(#fill-${mood})`} />
+          <motion.path d={d} pathLength={1} className="core__graph-line" style={{ strokeDasharray: dash, opacity: seen }} />
           <motion.circle cx={DOT} cy={cy} r={10} className="core__graph-dot" />
         </svg>
       </figure>
