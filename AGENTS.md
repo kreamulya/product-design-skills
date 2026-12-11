@@ -56,12 +56,12 @@ group it belongs to.
 - Curve durations stay inside the size ranges in motion-timing in every personality; the personality only
   picks where in the range. Springs take their duration from the spring tokens instead, which run longer:
   a spring spends the end of its time settling.
-- Calm: soft and elegant, not slow, and very smooth (Dima, 11 Dec): a soft start and a long slow-down, so
-  every element visibly glides into its place. In navigation its surface, entrances and replaced text move on
-  one curve, not a spring (token `surface.ease` 0.4, 0, 0.1, 1 over 400 ms). It must be the slowest mood to
-  the eye, judged by the half-way time, not the time to rest: half of the way at about 125 ms (Balanced 75,
-  Playful 65, Quick 50). A first try (0.16, 1, 0.3, 1) covered half the way in 41 ms and read as Quick. Long end of each range (about
-  1.2x), bounce 0, almost no scale (0.985), blur that clears slowly, the longest gaps between items (80 ms).
+- Calm: soft and elegant, not slow, and the slowest mood to the eye (Dima, 11 Dec): a long gentle slow-down, so
+  every element visibly glides into its place and comes out of the blur. In navigation its surface moves on
+  Calm's own curve, not a spring (token `surface.ease` 0.25, 0.6, 0.2, 1 over 450 ms, the curve of Core's Move
+  example), and its ceiling is 450 ms, not 400 (token `ceiling`). Judge pace by the time to half of the way,
+  not the time to rest: two earlier curves (0.16, 1, 0.3, 1 and 0.4, 0, 0.1, 1) read as Quick or as odd. Long
+  end of each range (about 1.2x), bounce 0, almost no scale (0.985), the longest gaps between items (80 ms).
 - Balanced sits between: a gentle settle.
 - Quick: no swings (bounce 0), sharp ease-out, short durations (about 0.75x, springs 200/240/320 ms), tiny
   travel; the gaps between items stay readable (50 ms).
@@ -208,11 +208,11 @@ group it belongs to.
 - Text travels little (`textTravel`, a few px; headings about twice; word roll in proportion to type size).
   The swing comes from the spring, not from a long trip; letters and digits cap bounce at 0.35
   (`textSpring`), since a big bounce makes glyphs jitter.
-- A replaced heading always rolls (Dima, 11 Dec): old letters leave upward one after another, new ones come
-  from below (always this way, forward and back), in a wave, each about a third of the stagger apart, the whole wave at most 160 ms wide so it
-  fits the navigation ceiling. A paragraph, a label or a button text rises as one piece; partial changes keep
-  the partial swap. Any text that changes uses the kit's text components (`SwapText heading` in the skill kit,
-  `RollingWord` in the playground; `SwapText` / `SwapWord` for the rest), never a home-made fade.
+- Replaced text rises as one piece: the old leaves upward, the new comes from below, forward and back alike
+  (`SwapText` in the skill kit, `SwapWord` in the playground). The letter roll (old letters leave upward one
+  after another, new ones come from below, a third of the stagger apart; `SwapText roll`, `RollingWord`) is
+  only for a heading that changes outside navigation (Dima, 11 Dec): in navigation headings swap as one
+  piece. Never a home-made fade.
 - Typing: small everyday fields (name, note, search) never animate typed letters. Big hero fields (an amount)
   animate each new character: it rises with blur and a small scale, the rest slides over. The real input
   keeps caret and selection; a transparent input sits over the animated overlay.
@@ -245,7 +245,7 @@ group it belongs to.
 - Popovers and menus: a small scale plus a gentle clip-path resize (10 to 20
   percent), so the text never visibly shrinks; about 200 ms (Playful: the size overshoots and the panel squashes as it lands). They
   close faster and simpler: one fade with a slight shrink, no clip, no per-item motion.
-- Navigation comes before morph or transition (Dima, 11 Dec): the director first asks of every change whether it is a moment of navigation. If the user tapped to get somewhere (next step, next screen, a sheet or modal opening or closing, another tab or view), they want to be there, not to watch a nice animation; it is navigation whichever kind it turns out to be. Navigation is at rest within 400 ms of the tap in every mood, counted to rest: everything within 1 px of its end, the spring's settling tail, the entrances of new elements and the hero included. A spring's duration is not its rest, so the `small`, `medium` and `large` spring tokens are never used for navigation. Every surface move uses one token, `surface` (Calm a 400 ms curve, Balanced 240 ms bounce 0.1, Playful 220 / 0.2, Quick 160 / 0; at rest in at most 400, 270, 345, 265 ms over a full screen): a sheet or modal opening and closing, a sheet growing a step, a sheet morphing into a screen, the same forward and back (a surface leaving the screen closes at bounce 0), so a surface always moves at one pace in a product; a sheet that opens slower than it grows is a bug. New elements, the hero among them, take one queue (`enterSlots`: first at `enterAfter` 0.3 of the surface's duration, then a stagger apart, each lasting its `enter` duration or what is left until 400 ms, never under 180 ms, gaps halved as often as needed; lines of one item share a slot; reading order, the opening edge's order only where room does not exist yet; position on a spring of 0.75 of that time, bounce at most 0.3); nothing waits for the surface to land. Playful squash is never used inside navigation (it wobbles past 400 ms).
+- Navigation comes before morph or transition (Dima, 11 Dec): the director first asks of every change whether it is a moment of navigation. If the user tapped to get somewhere (next step, next screen, a sheet or modal opening or closing, another tab or view), they want to be there, not to watch a nice animation; it is navigation whichever kind it turns out to be. Navigation is at rest within 400 ms of the tap (Calm 450; token `ceiling`), counted to rest: everything within 1 px of its end, the spring's settling tail, the entrances of new elements and the hero included. A spring's duration is not its rest, so the `small`, `medium` and `large` spring tokens are never used for navigation. Every surface move uses one token, `surface` (Calm a 450 ms curve, Balanced 240 ms bounce 0.1, Playful 220 / 0.2, Quick 160 / 0; at rest in at most 400, 270, 345, 265 ms over a full screen): a sheet or modal opening and closing, a sheet growing a step, a sheet morphing into a screen, the same forward and back (a surface leaving the screen closes at bounce 0), so a surface always moves at one pace in a product; a sheet that opens slower than it grows is a bug. New elements, the hero among them, take one queue (`enterSlots`: first at `enterAfter` 0.3 of the surface's duration, then a stagger apart, each lasting its `enter` duration or what is left until the ceiling, opacity over 0.7 of that time and blur over all of it so the element comes out of the blur, never under 180 ms, gaps halved as often as needed; lines of one item share a slot; reading order, the opening edge's order only where room does not exist yet; position on a spring of 0.75 of that time, bounce at most 0.3); nothing waits for the surface to land. Playful squash is never used inside navigation (it wobbles past 400 ms).
 - Every new element enters on its own, visibly (Dima, 10 Dec, after the fresh-agent renders): it mounts at opacity 0 and arrives with opacity, blur, travel and scale together, from the `enter` token (travel Calm 10 px, Balanced 12, Playful 16, Quick 6; opacity and blur over 420, 300, 260, 180 ms; position and scale on the small spring; several one stagger apart, in reading order). A mask, an edge or a neighbour uncovering it is not an entrance. Its exit fades from the frame of the tap (`exitFactor` of the time, `exitTravel` of the distance), never a hold and then a blink. Only content of a surface arriving as a whole rides in with it. The audit is a table (element; kept, replaced, new or gone; entrance or exit; why).
 - Page and screen changes: the old page only fades out, fast (about 80 to 110 ms); the new page never moves as a whole. It is navigation (the rule above): the fade, the gaps and the move fit the 400 ms ceiling together; when they do not, shorten the gaps first. A morph never changes the design to pass its test (a piece that only moves cleanly in a different layer order is replaced, and the question goes to the designer); under reduced motion a size change cross-fades, never jumps. Worked example: the Tab bar template.
   It reveals once, on open, by big units (a section of text, a whole grid of tiles), never line by line or tile

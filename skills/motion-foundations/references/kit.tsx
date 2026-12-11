@@ -28,7 +28,7 @@ export function useKit() {
   /** A curve, in ms at Balanced; scaled by the mood. For opacity, blur and color. */
   const curve = (ms: number) => ({ duration: s(ms * p.durationScale), ease: easeOut }) as const;
   /** The one spring for every surface: a sheet or modal opening, closing, growing, morphing.
-   *  At rest inside the 400 ms ceiling in every mood. Edge to edge: no overshoot. Calm moves on
+   *  At rest inside the mood's ceiling (400 ms, Calm 450). Edge to edge: no overshoot. Calm moves on
    *  its slow-down curve instead of a spring. */
   const glide = "ease" in p.surface ? (p.surface.ease as Bezier) : null; // Calm: a long slow-down curve
   const surface = (edgeToEdge = false) =>
@@ -47,7 +47,7 @@ export function enterSlots(mood: MoodName, count: number): Slot[] {
   const p = tokens.personality[mood];
   const start = Math.min(p.surface.duration * tokens.enterAfter, tokens.enterAfterMax);
   let gap = p.stagger;
-  const left = (i: number) => Math.min(p.enter.duration, tokens.duration.morphMax - (start + i * gap));
+  const left = (i: number) => Math.min(p.enter.duration, p.ceiling - (start + i * gap));
   while (count > 1 && left(count - 1) < tokens.enterMin && gap > 8) gap /= 2;
   return Array.from({ length: count }, (_, i) => ({ delay: s(start + i * gap), seconds: s(Math.max(left(i), 120)) }));
 }
@@ -70,9 +70,12 @@ export function Enter({ show, slot, from, text = false, style, children }: {
   const blur = text ? k.textBlur : `blur(${k.p.blur}px)`;
   const clear = text ? "blur(0em)" : "blur(0px)";
   const delay = slot?.delay ?? 0;
-  const fade = { duration: slot?.seconds ?? s(e.duration), ease: k.easeOut, delay };
+  // The element is readable early and sharpens after: opacity takes 0.7 of the time, blur all of it.
+  const time = slot?.seconds ?? s(e.duration);
+  const fade = { duration: time * tokens.enterFade, ease: k.easeOut, delay };
+  const clearing = { duration: time, ease: k.easeOut, delay };
   const move = k.glide
-    ? { duration: slot?.seconds ?? s(e.duration), ease: k.glide, delay }
+    ? { duration: time, ease: k.p.reveal.ease as Bezier, delay }
     : slot
     ? { type: "spring" as const, visualDuration: slot.seconds * tokens.enterSpring, bounce: Math.min(k.p.spring.small.bounce, 0.3), delay }
     : { ...k.spring("small"), delay };
@@ -90,7 +93,7 @@ export function Enter({ show, slot, from, text = false, style, children }: {
         <motion.div
           style={style}
           initial={{ opacity: 0, x, y, rotate: from?.rotate ?? 0, scale: k.p.enterScale, filter: blur }}
-          animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1, filter: clear, transition: { default: move, opacity: fade, filter: fade } }}
+          animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1, filter: clear, transition: { default: move, opacity: fade, filter: clearing } }}
           exit={{ opacity: 0, x: x * tokens.exitTravel, y: y * tokens.exitTravel, filter: blur, transition: out }}
         >
           {children}
@@ -103,11 +106,16 @@ export function Enter({ show, slot, from, text = false, style, children }: {
 /** Text replaced in place: a title, a paragraph, a button label, a word. Old and new share one
  *  cell and overlap for a moment: the old text always leaves upward, the new one always rises
  *  from below, forward and back alike.
- *  With `heading` the text rolls letter by letter, in a wave: old letters leave upward one after
- *  another, new ones rise from below. Every replaced heading uses it. */
-export function SwapText({ text, heading = false, delay = 0, inline = false, style }: {
+ *  With `roll` the text changes letter by letter, in a wave: old letters leave upward one after
+ *  another, new ones rise from below. A roll is a moment to watch, so it is only for a change
+ *  that is not navigation (a heading answering a toggle, a status, a result). In navigation a
+ *  heading swaps as one piece like any other text. */
+export function SwapText({ text, heading = false, roll = false, delay = 0, inline = false, style }: {
   text: string;
+  /** A heading travels twice as far. */
   heading?: boolean;
+  /** Letter by letter, in a wave. Only outside navigation. */
+  roll?: boolean;
   /** Seconds. A paragraph under a title: half a stagger. */
   delay?: number;
   /** A word inside a line: the box eases to the new word's width. */
@@ -121,14 +129,8 @@ export function SwapText({ text, heading = false, delay = 0, inline = false, sty
   useLayoutEffect(() => { if (inline && measure.current) setWidth(measure.current.offsetWidth); }, [text, inline]);
   const hidden = k.reduced ? { opacity: 0 } : { opacity: 0, y: travel, filter: k.textBlur };
   const gone = k.reduced ? { opacity: 0 } : { opacity: 0, y: -travel, filter: k.textBlur };
-  if (heading && !k.reduced) {
-    // The wave: letters a step apart, the whole spread capped so the last letter is at rest
-    // inside the ceiling.
-    const letters = text.replace(/\s/g, "").length;
-    const blurMs = tokens.swap.in; // one letter's own time inside the wave
-    const stepMs = k.p.stagger * tokens.swap.rollStep;
-    const spread = Math.max(0, Math.min(tokens.swap.rollSpread, tokens.duration.morphMax - delay * 1000 - 2 * stepMs - blurMs));
-    const step = s(Math.min(stepMs, spread / Math.max(1, letters - 1)));
+  if (roll && !k.reduced) {
+    const step = s(k.p.stagger * tokens.swap.rollStep);
     const y = k.glide
       ? { duration: s(tokens.swap.blur * k.p.durationScale), ease: k.glide }
       : k.spring("small", Math.min(k.p.spring.small.bounce, tokens.swap.bounceMax));

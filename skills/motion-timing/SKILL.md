@@ -41,7 +41,7 @@ Our eyes judge speed by distance: a tooltip that takes as long as a full-screen 
 - Exits take about 70 percent of the enter duration (token `exitFactor`).
 - Longer travel takes longer: a height animation can scale with distance, clamped (for example 150 to 270 ms).
 - If unsure between two values, pick the shorter.
-- Navigation has one budget for the whole change, not one per part: at rest within 400 ms of the tap (token `duration.morphMax`) in every personality, entrances and the spring's tail included. What counts as navigation, the one `surface` token and the entrance arithmetic live in one place: motion-foundations, rule 4 and `references/navigation.md`.
+- Navigation has one budget for the whole change, not one per part: at rest within the personality's `ceiling` from the tap (400 ms; Calm 450), entrances and the spring's tail included. What counts as navigation, the one `surface` token and the entrance arithmetic live in one place: motion-foundations, rule 4 and `references/navigation.md`.
 - Personality picks a place inside the range; it never pushes an everyday value out of it. A calm word swap is 200 ms, not 400. Two things may go past their range, both rare and seen once: the text reveal of a hero heading in a calm product (about 680 ms), and a hero moment that fills the screen (table below).
 
 ### Who is acting

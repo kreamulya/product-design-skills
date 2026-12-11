@@ -7,8 +7,8 @@
 | A surface to open, close, grow or morph | `useKit().surface()`; `surface(true)` when it ends edge to edge |
 | A new element (row, icon, chip, button, card) | `<Enter show slot>` |
 | The times for several new elements | `enterSlots(mood, count)` |
-| A heading replaced in place (rolls letter by letter) | `<SwapText heading text>` |
-| A paragraph, label or button text replaced in place | `<SwapText text>` |
+| Text replaced in place: a heading (`heading`), a paragraph, a label | `<SwapText text>` |
+| A heading that changes outside navigation (a result, a status): letter by letter, in a wave | `<SwapText heading roll text>` |
 | One word changing inside a line | `<SwapText inline>` |
 | Two unrelated icons in one place | `<SwapIcon state>` |
 | A button | `<Press dark onPress>` |

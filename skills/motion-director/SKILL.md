@@ -43,7 +43,7 @@ Mark each state as given or assumed. If an assumption would change the kind of m
 
 ### 3. Choose the kind of motion for each change
 
-First ask of each change, before morph or transition: is this a moment of navigation? If the user tapped to get somewhere (the next step, the next screen, a sheet or modal opening or closing, another tab or view), it is. They want to be there, not to watch a nice animation on the way. Navigation is the same passage whether it ends up a morph or a transition: at rest within 400 ms of the tap in every personality, every surface on the one `surface` token, the hero inside that time, nothing staged for show (numbers: motion-foundations, rule 4). Only a change the user did not ask to travel through (a state answering in place, a success moment, a first load) may take longer or be expressive. Write "navigation: yes or no" for each change in the brief.
+First ask of each change, before morph or transition: is this a moment of navigation? If the user tapped to get somewhere (the next step, the next screen, a sheet or modal opening or closing, another tab or view), it is. They want to be there, not to watch a nice animation on the way. Navigation is the same passage whether it ends up a morph or a transition: at rest within 400 ms of the tap (Calm 450), every surface on the one `surface` token, the hero inside that time, nothing staged for show (numbers: motion-foundations, rule 4). Only a change the user did not ask to travel through (a state answering in place, a success moment, a first load) may take longer or be expressive. Write "navigation: yes or no" for each change in the brief.
 
 | The change | Kind |
 |---|---|
@@ -65,7 +65,7 @@ A brand mark that changes (a logo shortening to its mark, a wordmark resolving o
 ### 5. Give every motion a cause and one clock
 
 - Each motion starts where its cause is: at the tap, at the trigger, at the edge.
-- What already belongs to a surface that arrives as a whole (the content of a sheet sliding in) has no entrance of its own; it arrives with the surface. Nothing waits for the surface to land: the hero enters in the same queue as everything new and is at rest inside the 400 ms ceiling, when a sheet opens as much as when it morphs. This does not cover what is new on a surface that is already on screen: in a step change or a morph every new element, however small, gets its own entrance (motion-foundations), never just an edge or a mask passing over it.
+- What already belongs to a surface that arrives as a whole (the content of a sheet sliding in) has no entrance of its own; it arrives with the surface. Nothing waits for the surface to land: the hero enters in the same queue as everything new and is at rest inside the ceiling, when a sheet opens as much as when it morphs. This does not cover what is new on a surface that is already on screen: in a step change or a morph every new element, however small, gets its own entrance (motion-foundations), never just an edge or a mask passing over it.
 - Things that move because of one change move together, on one value.
 - An answer to a tap starts at the tap, not when the wait behind it is over.
 
@@ -88,7 +88,7 @@ the icons bounce, the button fades up. The sheet arrives twice, and nothing answ
 After (direction first):
 Input      one static screen; no second state was given.
 States     opened from a button (assumed); Connect has a wait (assumed); close dismisses.
-Kind       opening the sheet is navigation: a transition from its edge, at rest in 400 ms.
+Kind       opening the sheet is navigation: a transition from its edge, at rest in 400 ms (Calm 450).
 Hero       the row of app icons: enters in the sheet's own queue, then steps along on its own.
 Quiet      heading, list and button ride in with the sheet and never move again.
 State      Connect swaps its label in place and fills; the icon row glides to that app.
@@ -99,7 +99,7 @@ Instant    the list rows themselves: nothing about them changes.
 
 - The input is named, and every assumed state is written down.
 - Every change is marked navigation or not, has a kind from the table, and each morph passed all three parts of the test.
-- Every navigation change is at rest within 400 ms of the tap, hero included.
+- Every navigation change is at rest within 400 ms of the tap (Calm 450), hero included.
 - In every morph the brief lists what is kept, replaced, new and gone, and each new piece has an entrance named.
 - There is at most one hero, and the rest of the screen is quiet.
 - Every motion has a cause it starts from.

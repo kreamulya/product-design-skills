@@ -293,15 +293,15 @@ function Hood() {
             should never add cognitive load.
           </p>
           <p>
-            So morphs are fast on purpose, in every mood. No morph runs longer than {CAP} ms. Even "Calm", which is
-            slower and more elegant by nature, gets a quick morph. The ceiling limits only the duration. The curve
+            So morphs are fast on purpose, in every mood. No morph runs longer than {CAP} ms. "Calm", which is
+            slower and more elegant by nature, gets a little more, {tokens.personality.calm.ceiling} ms: below that it stops feeling calm. The ceiling limits only the duration. The curve
             and the bounce stay the mood's own, so a morph still feels different in each mood.
           </p>
           <Table
             head={["Duration", ...moods]}
             rows={[
               ["An ordinary large move", ...PERSONALITIES.map((m) => `${tokens.personality[m].spring.large.duration} ms`)],
-              ["A screen morph", ...PERSONALITIES.map((m) => `${Math.min(tokens.personality[m].spring.large.duration, CAP)} ms`)],
+              ["A screen morph", ...PERSONALITIES.map((m) => `${Math.min(tokens.personality[m].spring.large.duration, tokens.personality[m].ceiling)} ms`)],
             ]}
           />
         </Mark>
