@@ -4,7 +4,7 @@ description: The direction pass that runs before any animation is written - read
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.0"
+  version: "1.1"
   section: motion
   role: foundation
   layer: direction

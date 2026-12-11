@@ -39,7 +39,7 @@ function Sheet({ mood }: { mood: MoodName }) {
 ```
 
 - The surface animates its measured height on `surface()`: height is allowed here, a surface resizing is one of the named exceptions.
-- Rows with no surface of their own sit behind a soft-edged mask tied to the same height value. The mask only hides what has no room yet; `Enter` still plays.
+- Rows with no surface of their own sit behind a soft-edged mask tied to the same height value; the soft edge is `maskEdge` (24 px) wide. The mask only hides what has no room yet; `Enter` still plays.
 - Going back, every `Enter` leaves from the tap and the sheet starts closing on the same frame. This is the rule for a step back; "contents stay until the edge reaches them" is for a list group folding, not for navigation.
 - A still copy used only for measuring is `aria-hidden` and `inert`.
 
@@ -64,3 +64,11 @@ A tile that tilts, a picture that moves and grows, a row that shifts: it rides t
 ```
 
 The same shape at another angle (a chevron, plus to close) rotates instead, the shortest way, on `k.spring("small", Math.min(k.p.spring.small.bounce, 0.35))`.
+
+## Reduced motion on a surface that resizes
+
+The size does not animate and does not jump: two still copies of the surface, keyed by state, cross-fade over `duration.press` (150 ms), and the size changes under the fade. The copy that is leaving is `inert` from the first frame. `Enter`, `SwapText` and `SwapIcon` already fall back to a fade on their own.
+
+## A hero that keeps moving after it arrived
+
+A row that steps along, a mark that advances: this is not navigation any more. Each step moves on `k.spring("medium")`, all its members on one value so they land together, with `heroRest` (2400 ms) between steps. Under reduced motion it stops stepping.

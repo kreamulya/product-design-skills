@@ -4,7 +4,7 @@ description: When to use a spring instead of an easing curve, and how to set one
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.0"
+  version: "1.1"
   section: motion
   role: foundation
   layer: atom

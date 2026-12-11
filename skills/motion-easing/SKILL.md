@@ -4,7 +4,7 @@ description: How to choose an easing curve for any UI animation, as a decision t
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.0"
+  version: "1.1"
   section: motion
   role: foundation
   layer: atom
@@ -31,7 +31,7 @@ An easing curve is a promise about cause. Something arriving should move fast at
 1. Is the user dragging or flinging it, or is it a moving part they can interrupt (a toggle knob, a tab indicator, a sheet)? Use a spring (motion-springs).
 2. Does it represent time passing (progress bar, hold-to-confirm, countdown) or loop forever (spinner, shimmer)? Use **linear**. One exception: a Playful spinner eases in and out of every turn (token `loader`), so it whips round and rests a beat between turns.
 3. Is it entering or leaving the screen (menu, toast, tooltip, modal, new item)? Use **ease-out**. Where a spring library is available, its position and scale take the personality's spring instead and only opacity and blur keep the curve (motion-springs says exactly when).
-4. Is it already on screen and moving or resizing on its own (a reorder, an expanding card, a panel changing height)? Use **ease-in-out**.
+4. Is it already on screen and moving or resizing on its own (a reorder, an expanding card, a panel changing height)? Use **ease-in-out**. One exception: a surface that moves as navigation (a sheet or screen opening, closing, growing a step or morphing) takes the `surface` token from motion-foundations instead.
 5. Is it only color, background, border or shadow (hover, selected state)? Use **ease** (gentle both ends).
 6. Never ease-in for UI.
 

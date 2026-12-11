@@ -7,6 +7,7 @@ import "./core.css";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { spring as springCurve } from "motion";
+import { Check, Copy } from "lucide-react";
 import tokens from "../../../skills/motion-foundations/references/tokens.json";
 import {
   EASE_IN_OUT,
@@ -17,6 +18,8 @@ import {
   Reveal,
   PersonalityContext,
   Spinner,
+  SwapIcon,
+  icon,
   morphSpring,
   usePersonality,
   type Bezier,
@@ -72,6 +75,7 @@ export function Core() {
             It teaches AI to animate interfaces well, and it teaches AI to fit the timing, easing and springs to the
             mood of the brand and the app.
           </p>
+          <InstallField />
           </Mark>
           </Reveal>
 
@@ -218,6 +222,30 @@ function PlayButton({ onClick }: { onClick: () => void }) {
 }
 
 // ---------- Under the hood: the decisions that keep the motion consistent, with their real numbers.
+// The install command, ready to copy: one white field with the command in a monospace face and a
+// copy button on its right. The whole field copies on a click, not only the icon. The icon swaps
+// to a check with the kit's icon swap and goes back after two seconds.
+const INSTALL = "npx skills add kreamulya/product-design-skills";
+function InstallField() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = () => {
+    navigator.clipboard?.writeText(INSTALL).catch(() => {});
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <button type="button" className="core__install" onClick={copy} aria-label={copied ? "Copied" : `Copy the install command: ${INSTALL}`}>
+      <code className="core__install-cmd">{INSTALL}</code>
+      <span className="core__install-icon">
+        <SwapIcon state={copied ? "check" : "copy"}>{copied ? <Check {...icon} /> : <Copy {...icon} />}</SwapIcon>
+      </span>
+    </button>
+  );
+}
+
 // Every figure in these tables is read from tokens.json, so the page cannot drift from the skill.
 const SIZES = ["small", "medium", "large"] as const;
 const CAP = tokens.duration.morphMax;

@@ -133,3 +133,11 @@
 .core__ph-lines { position: absolute; inset: 0; }
 @media (max-width: 1320px) { .core__map { zoom: 0.74; } }
 @media (max-width: 720px) { .core__map { zoom: 0.38; } .core__vs-pair { gap: 20px; zoom: 0.8; } }
+
+/* the install command under the introduction: a white field, the command, a copy icon */
+.core__install { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; margin-top: 28px; padding: 0 16px 0 20px; height: 56px; border: 0; border-radius: 14px; background: #fff; box-shadow: var(--surface); font: inherit; color: #202020; cursor: pointer; text-align: left; transition: background-color 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .core__install:hover { background: #f9f9f9; } .core__install:hover .core__install-icon { color: #202020; } }
+.core__install:focus-visible { outline: 2px solid #202020; outline-offset: 2px; }
+.core__install-cmd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; line-height: 24px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.core__install-cmd::-webkit-scrollbar { display: none; }
+.core__install-icon { flex: none; display: inline-flex; color: #8d8d8d; transition: color 200ms ease; }

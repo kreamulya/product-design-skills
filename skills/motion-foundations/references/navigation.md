@@ -24,7 +24,8 @@ A spring's duration is where it looks finished, not where it stops. A 360 ms spr
 - A surface that ends edge to edge: `surface(true)`, bounce 0.
 - Back (a sheet shrinking to its previous step, a screen morphing back): the same spring, bounce included. It is the same move reversed.
 - Close or dismiss (the surface leaves the screen): the same token at bounce 0, `surface(true)`. An exit never bounces.
-- Tab pills and selection indicators that move during navigation use `surface(true)` too, not the medium spring.
+- Tab pills and selection indicators that move during navigation use `surface(true)` too, not the medium spring, and land flat in every mood: the Playful pill squash is for a pill that moves outside navigation.
+- Press feedback is not part of the count: the tapped button's release settles on its own spring.
 - Never another token because it seems to fit, never a number built with `min()`.
 
 ## Entrances inside navigation

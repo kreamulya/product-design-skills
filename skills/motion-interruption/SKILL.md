@@ -4,7 +4,7 @@ description: How UI motion should behave when the user changes their mind mid-an
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.0"
+  version: "1.1"
   section: motion
   role: foundation
   layer: atom

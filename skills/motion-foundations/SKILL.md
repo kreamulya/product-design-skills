@@ -4,7 +4,7 @@ description: The philosophy of how product UI should move, and whether it should
 license: MIT
 metadata:
   author: Zipzap (zipzap.design)
-  version: "1.0"
+  version: "1.1"
   section: motion
   role: foundation
   layer: philosophy
@@ -82,7 +82,7 @@ The same element moves differently in different products. Pick one base setting 
 - Motion is never the only signal. Every change also leaves a static cue: a color, an icon, a label.
 - Press feedback is scale plus a small color tint, in the same direction as hover: on a light surface both go a step darker than rest, never lighter (a lighter fill melts into the background and the control seems to vanish); on a dark surface, lighter. Tabs take no press background: the gliding pill is their feedback. The numbers are the `press` token: scale in over 100 ms, back out on the personality's small spring; the tint (a layer at 9 percent black on a light control, 20 percent white on a dark one) comes in almost at once (50 ms) and fades out slowly after release (380 ms): a click is too short for a symmetric fade, which only flashes, and rapid clicks then blink. A release always finishes the press first (full tint, full depth, from the live values) and then lets go, or a trackpad tap, a press and release a few milliseconds apart, shows nothing. Write any press style after the hover style.
 - A moving selection (tab pill, hover highlight in a menu) is one object that glides, and it always stays under every label. A trigger stays highlighted for as long as what it opened (menu, popover, modal) is open: it shows where the panel came from.
-- Animate transform and opacity (plus clip-path and small blur, under about 10 px). Never width, height, top, left or margin, except where a rule here asks for it: a list row's height opening its room, a knob's width for its stretch, a measured width on a word swap, a selection pill's width when tabs differ in width. A morph moves layout with transforms (FLIP); never `transition: all`. A shadow that changes is a `drop-shadow` filter, not `box-shadow` (which repaints every frame). Drive per-frame motion on the element itself: never through component state or a CSS variable on a parent (every child recalculates). Motion that plays while the page is busy loading (a page change, a tab indicator on navigation) runs on the compositor (CSS or WAAPI transform and opacity), not as a main-thread layout animation. `will-change` only after you see a one-pixel shift or measured dropped frames.
+- Animate transform and opacity (plus clip-path and small blur, under about 10 px). Never width, height, top, left or margin, except where a rule here asks for it: a list row's height opening its room, a sheet or surface resizing to its measured height, a knob's width for its stretch, a measured width on a word swap, a selection pill's width when tabs differ in width. A morph moves layout with transforms (FLIP); never `transition: all`. A shadow that changes is a `drop-shadow` filter, not `box-shadow` (which repaints every frame). Drive per-frame motion on the element itself: never through component state or a CSS variable on a parent (every child recalculates). Motion that plays while the page is busy loading (a page change, a tab indicator on navigation) runs on the compositor (CSS or WAAPI transform and opacity), not as a main-thread layout animation. `will-change` only after you see a one-pixel shift or measured dropped frames.
 - Exits are shorter, simpler and travel less than entrances.
 - Things come from their cause, always. Anything a trigger opens (menu, popover, select, tooltip, a dialog from a button) scales from the side or corner that touches its trigger: set the transform origin there, never leave it at the center. A toast or sheet grows from the edge it is anchored to. Nothing starts from scale 0.
 - A spring overshoots only where there is room. A surface that ends edge to edge (a sheet growing into a full screen) moves at bounce 0 in every setting, or the swing shows a strip of what is behind it; its content swings instead. A part inside a track or bar (a knob, a slider thumb, an indicator) never passes its edge either: its position moves at bounce 0 and its shape takes the swing (motion-springs).
@@ -135,13 +135,11 @@ Two rows added when a sheet goes to its next step (balanced):
 // Before: the sheet grows and the rows are simply there; the edge uncovers them
 <motion.div animate={{ height }}>{step === 2 && <Rows />}</motion.div>
 
-// After: the sheet grows on its spring; each row enters on its own, in the room that opened
-<motion.div animate={{ height }} transition={surface /* 240 ms, bounce 0.1 */}>
+// After: the sheet grows on the surface token; each row enters on its own, with the kit
+const slots = enterSlots(mood, rows.length);
+<motion.div animate={{ height }} transition={k.surface()}>
   {rows.map((r, i) => (
-    <motion.div key={r.id}
-      initial={{ opacity: 0, y: 12, scale: 0.96, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      transition={{ default: { ...spring.small, delay: 0.072 + i * 0.06 }, opacity: { duration: 0.3, delay: 0.072 + i * 0.06 } }} />
+    <Enter key={r.id} show={step === 2} slot={slots[i]}><Row {...r} /></Enter>
   ))}
 </motion.div>
 ```
