@@ -7,7 +7,8 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .pg__top { flex-shrink: 0; height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 32px; }
 /* the logo "zipzap skills", all curves at one scale (32 units = 22 px): the bolt, the word "zipzap" (its letters
    leave one by one after a moment; nothing is masked or clipped) and the word "skills", which then sits by the bolt */
-.pg__logo { display: inline-flex; align-items: flex-start; justify-self: start; height: 22px; }
+.pg__logo { display: inline-flex; align-items: flex-start; justify-self: start; height: 22px; cursor: pointer; text-decoration: none; border-radius: 4px; }
+.pg__logo:focus-visible { outline: 2px solid #202020; outline-offset: 6px; }
 .pg__logo svg { display: block; fill: #202020; }
 .pg__logo-mark { height: 22px; width: auto; flex-shrink: 0; }
 .pg__logo-word { display: block; flex-shrink: 0; height: 22px; }

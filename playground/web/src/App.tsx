@@ -278,7 +278,9 @@ const FoldList = forwardRef<HTMLDivElement, { spring: Transition; children: Reac
 // (RollingWord): its letters go one after another, each rising a little with a fade and a blur, the
 // last letter first, so the gap opens next to "skills". "skills" follows them to the bolt on the
 // follow spring, a beat behind, so it never runs over a letter that is still visible. Nothing is
-// masked or clipped. Once per load.
+// masked or clipped. Once per load. After that the logo is a link to the Zipzap site: pointing at it
+// (or focusing it) brings the word back, the same motion reversed, and it leaves again when the
+// pointer does.
 const LOGO_BOLT = "M20.9222 12.7082L29.5376 6.35371L12.3068 32V19.1777L3.69141 25.6463V12.7098L20.9222 0V12.7082Z";
 // The word as six letters, each in its own slice of the logo's coordinates, so each can move.
 const LOGO_LETTERS = [
@@ -306,27 +308,42 @@ function LogoLetter({ l, clock, at, travel, blur, ease }: { l: (typeof LOGO_LETT
   );
 }
 const LETTER_MS = 180; // the kit's text exit
+const HOME = "https://zipzap.design";
 function Logo() {
   const p = usePersonality();
   const travel = Math.round(22 * p.textTravel * 0.045); // in proportion to the type size, like any text
   const step = p.stagger * 0.5; // ms between letters
   const last = LOGO_LETTERS.length - 1;
+  const total = step * last + LETTER_MS;
   const clock = useMotionValue(0);
   const [ease] = useState(() => cubicBezier(...(p.easeOut as [number, number, number, number])));
   const width = useMotionValue(WORD_W);
+  // One place decides whether the word shows: it does while the pointer or the focus is on the logo,
+  // and for the first moment after load. Every change starts from wherever the clock and the width
+  // are, so a pointer that comes and goes mid-way just turns the same motion round.
+  const over = useRef(false);
+  const settled = useRef(false); // the first exit has been due
+  const runs = useRef<{ stop: () => void }[]>([]);
+  const show = (on: boolean) => {
+    runs.current.forEach((r) => r.stop());
+    const to = on ? 0 : total;
+    const letters = { duration: p.ms(Math.abs(to - clock.get())) / 1000, ease: "linear" as const };
+    runs.current = on
+      // coming back: the room opens first, the letters arrive into it a beat behind, first letter first
+      ? [animate(width, WORD_W, p.follow("medium")), animate(clock, to, { ...letters, delay: p.delay(step * 2) })]
+      // leaving: the letters go, last letter first; "skills" follows a beat behind
+      : [animate(clock, to, letters), animate(width, 0, { ...p.follow("medium"), delay: p.delay(step * 2) })];
+  };
   useEffect(() => {
-    const runs: { stop: () => void }[] = [];
-    const total = step * last + LETTER_MS;
-    const timer = window.setTimeout(() => {
-      runs.push(animate(clock, total, { duration: p.ms(total) / 1000, ease: "linear" }));
-      runs.push(animate(width, 0, { ...p.follow("medium"), delay: p.delay(step * 2) }));
-    }, 1600);
-    return () => { window.clearTimeout(timer); runs.forEach((r) => r.stop()); };
+    const timer = window.setTimeout(() => { settled.current = true; if (!over.current) show(false); }, 1600);
+    return () => { window.clearTimeout(timer); runs.current.forEach((r) => r.stop()); };
     // once per load: later changes of mood or speed must not replay it
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const hover = (on: boolean) => { over.current = on; if (settled.current) show(on); };
   return (
-    <span className="pg__logo" role="img" aria-label="Zipzap skills">
+    <a className="pg__logo" href={HOME} target="_blank" rel="noreferrer" aria-label="Zipzap skills: open the Zipzap site"
+      onPointerEnter={() => hover(true)} onPointerLeave={() => hover(false)} onFocus={() => hover(true)} onBlur={() => hover(false)}>
       <svg className="pg__logo-mark" viewBox="0 0 33 32" aria-hidden><path d={LOGO_BOLT} /></svg>
       <motion.span className="pg__logo-word" aria-hidden style={{ width }}>
         <span className="pg__logo-letters">
@@ -334,6 +351,6 @@ function Logo() {
         </span>
       </motion.span>
       <svg className="pg__logo-name" viewBox="119.8 0 64.2 32" aria-hidden><path d={LOGO_SKILLS} /></svg>
-    </span>
+    </a>
   );
 }
