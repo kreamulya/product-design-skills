@@ -3,7 +3,7 @@
 Brand spelling (Tim, 10 Dec 2026, must-have): always "Zipzap", one capital Z, never "ZipZap"; folder names are only paths.
 
 Skills for AI assistants (Claude, Codex) that Zipzap builds and publishes to grow its Twitter.
-This folder is the public repo `product-design-skills` (not yet a git repo, not yet public).
+This folder is the public repo `product-design-skills` (https://github.com/kreamulya/product-design-skills, MIT; install: `npx skills add kreamulya/product-design-skills`, or the Claude Code plugin marketplace in `.claude-plugin/`).
 
 The case builder lives separately in `../ZipZap`; nothing here depends on it.
 The plan it follows: "Motion Skills Study" (8 Dec 2026), 12 motion skills + `review-motion`. `motion-director` runs first on every motion task; `motion-foundations` comes right after it and routes to the atom skills.

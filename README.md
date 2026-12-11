@@ -18,6 +18,11 @@ never seen.
 All numbers live in `skills/motion-foundations/references/tokens.json`. The other skills point to
 that file, so keep the six folders side by side.
 
+Next to the tokens is `kit.tsx` (React, Motion): the base parts as code, so every screen an agent
+builds moves the same way. It holds the surface motion for sheets and screens, the entrance of a new
+element, the text swap, the icon swap, the press and the loader. The agent copies `kit.tsx` and
+`tokens.json` into your project and builds from them instead of writing its own.
+
 ## Install
 
 Claude Code, as a plugin (updates come with the repo):
@@ -32,6 +37,15 @@ Any agent that reads `SKILL.md` folders (Claude Code, Codex, Cursor and others),
 ```bash
 npx skills add kreamulya/product-design-skills
 ```
+
+It asks which agent to install for and whether for this project or for every project. To skip the
+questions, name the agent (here Claude Code, into `.claude/skills/` of the current project):
+
+```bash
+npx skills add kreamulya/product-design-skills -a claude-code -y
+```
+
+Install all six: they point to each other.
 
 By hand: copy the six folders from `skills/` into your agent's skills folder, next to each other.
 
