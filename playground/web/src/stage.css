@@ -31,6 +31,11 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .pg__ctl.is-open { background: rgba(0, 0, 0, 0.04); }
 @media (hover: hover) and (pointer: fine) { .pg__ctl.fd__btn:hover { background: rgba(0, 0, 0, 0.04); } }
 .pg__ctl-dim { color: #8d8d8d; }
+/* the GitHub link: same height and hover as the other controls in the bar */
+.pg__gh { text-decoration: none; }
+.pg__gh-star { width: 14px; height: 14px; display: block; }
+.pg__gh-count { min-width: 1ch; opacity: 0; transition: opacity 200ms ease; }
+.pg__gh-count.is-in { opacity: 1; }
 .pg__ctl-val { font-variant-numeric: tabular-nums; }
 .pg__ctl.is-slowed .pg__ctl-val { color: #c2410c; }
 .pg__chev { display: inline-flex; color: #8d8d8d; }

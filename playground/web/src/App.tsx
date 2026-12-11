@@ -6,10 +6,34 @@
 
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, animate, cubicBezier, motion, useMotionValue, usePresence, useTransform, type MotionValue, type Transition } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Star } from "lucide-react";
 import { Core, CORE_NAV } from "./Core";
 import { FOUNDATION_TILES, Gallery, RevealProvider, Reveal, MoodMenu, PersonalityContext, PillTabs, SpeedContext, SpeedToggle, usePersonality, type Personality } from "./Foundations";
 import { TEMPLATE_TILES } from "./Templates";
+
+// The repository link in the top bar, with its star count. The count is read once per load from
+// GitHub's public API; until it arrives, and if it never does, the link shows without a number
+// and keeps its width reserved, so nothing in the bar shifts when the number fades in.
+const REPO = "kreamulya/product-design-skills";
+const compact = (n: number) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(n < 10000 ? 1 : 0).replace(/\.0$/, "")}k`);
+function GitHubStars() {
+  const [stars, setStars] = useState<number | null>(null);
+  useEffect(() => {
+    const ctl = new AbortController();
+    fetch(`https://api.github.com/repos/${REPO}`, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { stargazers_count?: number } | null) => { if (typeof d?.stargazers_count === "number") setStars(d.stargazers_count); })
+      .catch(() => {});
+    return () => ctl.abort();
+  }, []);
+  return (
+    <a className="fd__btn fd__btn--ghost pg__ctl pg__gh" href={`https://github.com/${REPO}`} target="_blank" rel="noreferrer" aria-label={stars === null ? "Star on GitHub" : `Star on GitHub, ${stars} stars`}>
+      <span className="pg__ctl-dim">GitHub</span>
+      <Star className="pg__gh-star" aria-hidden="true" strokeWidth={2} />
+      <span className={`pg__ctl-val pg__gh-count${stars === null ? "" : " is-in"}`}>{stars === null ? "0" : compact(stars)}</span>
+    </a>
+  );
+}
 import { Exercise } from "./Exercise";
 
 type Tab = "core" | "showcase" | "playground";
@@ -135,6 +159,7 @@ export function App() {
               )}
             </AnimatePresence>
             <SpeedToggle value={speed} onChange={setSpeed} />
+            <GitHubStars />
           </div>
         </header>
         <SpeedContext.Provider value={speed}>
