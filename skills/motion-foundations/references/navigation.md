@@ -36,7 +36,8 @@ Use `enterSlots(mood, count)` from `kit.tsx`; it does this arithmetic:
    Lines that belong to one item (a title and its price, an icon and its label) share one slot: a slot is a unit the eye reads as one, not every text node. Past about six slots, group further.
 3. Each lasts `enter.duration`, or what is left until the ceiling, whichever is shorter.
 4. If less than `enterMin` (180 ms) is left for the last one, halve the gap and count again, as often as needed.
-5. Opacity runs on a curve over `enterFade` (0.7) of that time and blur over all of it, so the element is readable early and then sharpens: it comes out of the blur, it does not pop. Position and scale ride a spring of `enterSpring` (0.75) x that time (Calm: `reveal.ease` over the whole time), with the small spring's bounce capped at 0.3: a spring rests after its duration, and the token's own small spring started this late would still be moving past 400 ms.
+5. Opacity runs on a curve over `enterFade` (0.7) of that time and blur over all of it, so the element is readable early and then sharpens: it comes out of the blur, it does not pop.
+6. The travel must be seen. An element that reaches its place before it is readable looks as if it only faded. Check: when it is at 60 percent opacity, at least half of `enter.travel` is still to go. Position and scale ride a spring of `enterSpring` (0.75) x that time (Calm: its `surface.ease` over the whole time), with the small spring's bounce capped at 0.3: a spring rests after its duration, and the token's own small spring started this late would still be moving past 400 ms.
 
 The hero is part of the queue. Nothing waits for the surface to land: an open sheet with an empty space where its hero will be is a bug.
 

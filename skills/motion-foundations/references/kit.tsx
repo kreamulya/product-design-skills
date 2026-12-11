@@ -75,7 +75,7 @@ export function Enter({ show, slot, from, text = false, style, children }: {
   const fade = { duration: time * tokens.enterFade, ease: k.easeOut, delay };
   const clearing = { duration: time, ease: k.easeOut, delay };
   const move = k.glide
-    ? { duration: time, ease: k.p.reveal.ease as Bezier, delay }
+    ? { duration: time, ease: k.glide, delay }
     : slot
     ? { type: "spring" as const, visualDuration: slot.seconds * tokens.enterSpring, bounce: Math.min(k.p.spring.small.bounce, 0.3), delay }
     : { ...k.spring("small"), delay };
