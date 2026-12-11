@@ -193,7 +193,7 @@ export function TabIndicatorDemo() {
   const gapMs = Math.min(p.stagger * 0.35, 30);
   const gap = gapMs / 1000 / p.speed;
   const small = p.spring("small", 0) as { duration?: number; visualDuration?: number };
-  const moveMs = Math.min((small.visualDuration ?? small.duration ?? 0.3) * 1000 * p.speed, tokens.duration.morphMax - NAV_OUT - gapMs * (units.length - 1));
+  const moveMs = Math.min((small.visualDuration ?? small.duration ?? 0.3) * 1000 * p.speed, p.ceiling - NAV_OUT - gapMs * (units.length - 1));
   const move = { type: "spring" as const, bounce: 0, visualDuration: moveMs / 1000 / p.speed };
   const fadeIn = { duration: (moveMs * 0.7) / 1000 / p.speed, ease: p.easeOut };
   const iconPop = p.name === "playful" ? 1.22 : p.name === "calm" ? 1.06 : p.name === "quick" ? 1.08 : 1.12;

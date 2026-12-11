@@ -944,9 +944,9 @@ export const springSeconds = (t: unknown) => (t as { visualDuration: number }).v
 /** The spring for a screen or view morph: the personality's large spring, but never longer than
  *  the morph ceiling. A morph is navigation, a passing moment, so Calm and Balanced must not linger
  *  on it; the faster moods keep their own shorter time. */
-export const morphSpring = (p: { spring: (size: Size, bounce?: number) => Transition; speed: number }, bounce?: number, size: Size = "large"): Transition => {
+export const morphSpring = (p: { spring: (size: Size, bounce?: number) => Transition; speed: number; ceiling: number }, bounce?: number, size: Size = "large"): Transition => {
   const s = p.spring(size, bounce);
-  return { ...s, visualDuration: Math.min(springSeconds(s), tokens.duration.morphMax / 1000 / p.speed) };
+  return { ...s, visualDuration: Math.min(springSeconds(s), p.ceiling / 1000 / p.speed) };
 };
 
 type Typed = { id: number; ch: string };

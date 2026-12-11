@@ -420,7 +420,7 @@ function WalletFlow() {
   // surface ends edge to edge, so there is no room to overshoot. A swing would pull its top edge
   // back below the screen's edge and show a strip of what is behind. The swing lives in the hero.
   const SHEET_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-  const total = Math.min(p.ms(340), tokens.duration.morphMax / p.speed) / 1000;
+  const total = Math.min(p.ms(340), p.ceiling / p.speed) / 1000;
   const move: Transition = { duration: total, ease: SHEET_EASE };
   const rise: Transition = p.name === "playful" ? p.spring("large") : { duration: p.ms(460) / 1000, ease: SHEET_EASE };
   const after = (share: number) => total * share; // new parts wait for their room

@@ -62,6 +62,8 @@ group it belongs to.
   example), and its ceiling is 450 ms, not 400 (token `ceiling`). Judge pace by the time to half of the way,
   not the time to rest: two earlier curves (0.16, 1, 0.3, 1 and 0.4, 0, 0.1, 1) read as Quick or as odd. Long
   end of each range (about 1.2x), bounce 0, almost no scale (0.985), the longest gaps between items (80 ms).
+  The playground's own Foundations, Templates and exercises keep their earlier Calm springs and curves (Dima,
+  11 Dec: they worked, they only needed more time); only their ceiling follows the token (450 ms, `p.ceiling`).
 - Balanced sits between: a gentle settle.
 - Quick: no swings (bounce 0), sharp ease-out, short durations (about 0.75x, springs 200/240/320 ms), tiny
   travel; the gaps between items stay readable (50 ms).
