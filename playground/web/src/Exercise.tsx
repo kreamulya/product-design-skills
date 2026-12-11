@@ -15,7 +15,7 @@
 //   and clean.
 // - The dim behind the sheet: kept; the screen covers it as it grows.
 
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { animate, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { AnimatePresence, LayoutGroup, motion, type Transition } from "motion/react";
@@ -266,10 +266,16 @@ function ViewSwitcher() {
   );
 }
 
+// The Real projects showcase lives in ./real, a folder that is not in the public repo (the designs
+// belong to their products). It is shown when the folder is there, so the repo builds without it.
+const realProjects = import.meta.glob<{ default: ComponentType }>("./real/index.tsx", { eager: true });
+const RealProjects = Object.values(realProjects)[0]?.default;
+
 export function Exercise() {
   return (
     <div className="fd ex">
       <Gallery id="playground" title="Playground" tiles={EXERCISES} className="fd--templates" />
+      {RealProjects && <RealProjects />}
     </div>
   );
 }
