@@ -60,8 +60,6 @@
 .core__graph-axis { stroke: rgba(0, 0, 0, 0.08); stroke-width: 1; }
 .core__graph-target { stroke: rgba(0, 0, 0, 0.14); stroke-width: 1; stroke-dasharray: 3 5; }
 .core__graph-dot { fill: #7c7c7c; }
-/* the comparison version (?dot=curve): the dot on the line itself */
-.core__graph-dot--on { fill: #202020; stroke: #f9f9f9; stroke-width: 3; }
 .core__graph-line { fill: none; stroke: #202020; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 /* spacing by proximity: a heading, its text and its card are one group, close together (24 to 28 px);
    groups stand far apart (104 px before a block, 136 px before a new part of the page) */

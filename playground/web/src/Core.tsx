@@ -88,7 +88,7 @@ export function Core() {
               time: how fast it leaves, how it slows down, and whether it swings past the end before it settles.
             </p>
             {PERSONALITIES.map((m) => (
-              DOT_ON_CURVE ? <MoodBlockCurve key={m} mood={m} /> : <MoodBlock key={m} mood={m} />
+              <MoodBlock key={m} mood={m} />
             ))}
           </Reveal>
 
@@ -167,82 +167,6 @@ function MoodBlock({ mood }: { mood: Personality }) {
           <line x1={PAD} x2={GW - PAD} y1={Y1} y2={Y1} className="core__graph-target" />
           <path d={d} className="core__graph-line" />
           <motion.circle cx={DOT} cy={cy} r={10} className="core__graph-dot" />
-        </svg>
-      </figure>
-    </Mark>
-  );
-}
-
-// The comparison version (open the page with ?dot=curve): the same card, but a black dot with an
-// outline travels along the curve itself in real time instead of riding one axis beside it.
-const END_C = GW - PAD - 12;
-const gxC = (t: number) => PAD + t * (END_C - PAD);
-const DOT_ON_CURVE = new URLSearchParams(location.search).get("dot") === "curve";
-
-function MoodBlockCurve({ mood }: { mood: Personality }) {
-  const sp = tokens.personality[mood].spring.medium;
-  const { speed } = usePersonality();
-  const still = useReducedMotion();
-  const { d, at } = useMemo(() => {
-    // tight rest thresholds: at the defaults the generator snaps to the end value while the curve is
-    // still a hair off it, which draws a small notch in the tail of a bouncy spring
-    const g = springCurve({ keyframes: [0, 1], visualDuration: sp.duration / 1000, bounce: sp.bounce, restDelta: 0.00001, restSpeed: 0.00001 });
-    let path = "";
-    const values: number[] = [];
-    for (let ms = 0; ms <= SPAN; ms += 6) {
-      const value = g.next(ms).value as number;
-      values.push(value);
-      path += `${ms ? "L" : "M"}${gxC(ms / SPAN).toFixed(1)} ${gy(value).toFixed(1)}`;
-    }
-    // the curve's value at any ms, between two samples
-    const at = (ms: number) => {
-      const i = Math.min(values.length - 1, Math.max(0, ms / 6));
-      const a = Math.floor(i);
-      const b = Math.min(values.length - 1, a + 1);
-      return values[a] + (values[b] - values[a]) * (i - a);
-    };
-    return { d: path, at };
-  }, [sp.duration, sp.bounce]);
-  // the loop: started by hand on mount (a declarative mount animation would be skipped on open).
-  // One clock (ms along the time axis) runs in real time, so the dot is on the line at every frame;
-  // it rests at the end, fades, goes back to the start unseen and fades in again.
-  const clock = useMotionValue(still ? SPAN : 0);
-  const seen = useMotionValue(1);
-  const cx = useTransform(clock, (ms) => gxC(ms / SPAN));
-  const cy = useTransform(clock, (ms) => gy(at(ms)));
-  useEffect(() => {
-    if (still) { clock.set(SPAN); seen.set(1); return; }
-    let alive = true;
-    let run: { stop: () => void } | undefined;
-    let timer = 0;
-    const wait = (ms: number) => new Promise<void>((r) => { timer = window.setTimeout(r, ms / speed); });
-    (async () => {
-      clock.set(0);
-      await wait(500);
-      while (alive) {
-        run = animate(clock, SPAN, { duration: SPAN / 1000 / speed, ease: "linear" });
-        await wait(SPAN + 900);
-        if (!alive) break;
-        run = animate(seen, 0, { duration: 0.15 / speed });
-        await wait(200);
-        if (!alive) break;
-        clock.set(0);
-        run = animate(seen, 1, { duration: 0.2 / speed });
-        await wait(600);
-      }
-    })();
-    return () => { alive = false; window.clearTimeout(timer); run?.stop(); seen.set(1); };
-  }, [speed, still, at, clock, seen]);
-  return (
-    <Mark at={`moods/${NAMES[mood]}`}>
-      <h3>{NAMES[mood]}</h3>
-      <p>{MOODS[mood]}</p>
-      <figure className="core__frame core__curve">
-        <svg className="core__graph" viewBox={`0 0 ${GW} ${GH}`} role="img" aria-label={`${NAMES[mood]}: the curve of a typical move`}>
-          <line x1={PAD} x2={GW - PAD} y1={Y0} y2={Y0} className="core__graph-axis" />
-          <line x1={PAD} x2={GW - PAD} y1={Y1} y2={Y1} className="core__graph-target" />
-          <path d={d} className="core__graph-line" />
-          <motion.circle cx={cx} cy={cy} r={8} className="core__graph-dot core__graph-dot--on" style={{ opacity: seen }} />
         </svg>
       </figure>
     </Mark>
