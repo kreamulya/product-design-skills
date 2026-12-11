@@ -11,12 +11,14 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .pg__logo-mark { height: 22px; width: auto; flex-shrink: 0; }
 .pg__logo-letters { display: flex; width: 67.8px; }
 .pg__logo-letters svg { display: block; flex: none; height: 22.44px; overflow: visible; }
+/* "skills": the wordmark's weight and x-height, on its baseline (16.65 px under the top) */
+.pg__logo-name { margin: -0.6px 0 0 6px; font-size: 19.5px; line-height: 22px; font-weight: 700; letter-spacing: -0.035em; color: #202020; white-space: nowrap; }
 /* gliding pill tabs (top bar, Core speed switch): the pill sits under every label */
 .pills { position: relative; display: flex; gap: 4px; isolation: isolate; }
-.pills__item { position: relative; font: inherit; font-size: 14px; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #8d8d8d; cursor: pointer; transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
+.pills__item { position: relative; font: inherit; font-size: 14px; height: 32px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #8d8d8d; cursor: pointer; transition: color 200ms ease; -webkit-tap-highlight-color: transparent; }
 .pills__item.is-active { color: #202020; }
 @media (hover: hover) and (pointer: fine) { .pills__item:hover { color: #202020; } }
-.pills__pill { z-index: 0; border-radius: 6px; background: rgba(0, 0, 0, 0.063); }
+.pills__pill { z-index: 0; border-radius: 10px; background: rgba(0, 0, 0, 0.063); }
 .pills__label { position: relative; z-index: 1; }
 .pills--sm .pills__item { font-size: 13px; height: 28px; padding: 0 10px; font-variant-numeric: tabular-nums; }
 .pg__page { display: flex; }
@@ -28,7 +30,7 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .pg__ctl-dim { color: #8d8d8d; }
 /* the GitHub link: same height and hover as the other controls in the bar */
 /* the main call to action of the bar: the one black button on it */
-.pg__ctl.pg__gh.fd__btn { text-decoration: none; margin-left: 8px; padding: 0 12px 0 10px; gap: 8px; color: #fff; font-weight: 500; }
+.pg__ctl.pg__gh.fd__btn { text-decoration: none; margin-left: 8px; padding: 0 14px 0 10px; gap: 8px; color: #fff; font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .pg__ctl.pg__gh.fd__btn:hover { background: #2a2a2a; } }
 .pg__gh-mark { width: 18px; height: 18px; display: block; color: #fff; }
 .pg__gh-count { min-width: 1ch; opacity: 0; transition: opacity 200ms ease; }
@@ -55,7 +57,7 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 @media (max-width: 1240px) { .pg__shell .pg__page .fd { padding-right: 32px; } }
 .side__scroll { flex: 1; overflow-y: auto; padding: 48px 8px 48px 24px; display: flex; flex-direction: column; gap: 16px; }
 .side__group { position: relative; display: flex; flex-direction: column; }
-.side__label, .side__item { position: relative; font: inherit; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.side__label, .side__item { position: relative; font: inherit; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
 .side__label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500; height: 32px; padding: 0 8px 0 10px; color: #202020; }
 .side__chev { display: inline-flex; color: #8d8d8d; }
 /* the guide line runs under the label; the tiles sit to its right */
@@ -64,7 +66,7 @@ body { background: #fff; font-family: Inter, system-ui, -apple-system, sans-seri
 .side__item { font-size: 14px; height: 32px; padding: 0 10px; color: #646464; transition: color 200ms ease; isolation: isolate; }
 .side__item.is-active { color: #202020; }
 @media (hover: hover) and (pointer: fine) { .side__item:hover { color: #202020; } .side__label:hover { background: rgba(0, 0, 0, 0.03); } }
-.side__pill { position: absolute; inset: 0; z-index: -1; border-radius: 6px; background: rgba(0, 0, 0, 0.05); }
+.side__pill { position: absolute; inset: 0; z-index: -1; border-radius: 10px; background: rgba(0, 0, 0, 0.05); }
 .side__text { position: relative; }
 /* Core: the article keeps its centered column; its wide cards stop short of the nav, and the nav goes
    when the text column itself would reach it */

@@ -1,14 +1,14 @@
 // Playground: top tabs. Core (why motion has a personality, and the four moods side by side)
 // and Showcase: one scrolling page of live UI, Foundations (how single elements move) then Templates
 // (product moments on a phone, built from those foundations), with a side nav over both. Mood lives
-// in the top bar; speed is one global setting shown inside every tile on hover. Test reduced motion with the OS setting (macOS: System Settings >
+// in the top bar; speed is set per tile, inside the tile, on hover. Test reduced motion with the OS setting (macOS: System Settings >
 // Accessibility > Display > Reduce motion).
 
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, animate, motion, useMotionValue, usePresence, useTransform, type Transition } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { Core, CORE_NAV } from "./Core";
-import { FOUNDATION_TILES, Gallery, RevealProvider, Reveal, MoodMenu, PersonalityContext, PillTabs, SpeedContext, SpeedSetContext, usePersonality, type Personality } from "./Foundations";
+import { FOUNDATION_TILES, Gallery, RevealProvider, Reveal, MoodMenu, PersonalityContext, PillTabs, usePersonality, type Personality } from "./Foundations";
 import { TEMPLATE_TILES } from "./Templates";
 
 // The repository link in the top bar, the page's main call to action: a black button with the GitHub mark and the star count, nothing else. The count is read once per load from
@@ -60,7 +60,6 @@ export function App() {
   }, [view]);
 
   const [mood, setMood] = useState<Personality>("balanced");
-  const [speed, setSpeed] = useState(1);
   const p = usePersonality(); // the docs and the navigation always move in the Balanced mood
 
   // Switching tabs: the pill moves at once (state on the click); the old page only fades out, fast
@@ -162,8 +161,6 @@ export function App() {
             <GitHubStars />
           </div>
         </header>
-        <SpeedContext.Provider value={speed}>
-        <SpeedSetContext.Provider value={setSpeed}>
         <main className="pg__main">
           <motion.div key={view} ref={shell} className="pg__shell" style={{ opacity: shellOpacity }}>
             {/* the same side nav on both: the tiles of the Showcase, the sections of the Core article */}
@@ -197,8 +194,6 @@ export function App() {
             </PersonalityContext.Provider>
           </motion.div>
         </main>
-        </SpeedSetContext.Provider>
-        </SpeedContext.Provider>
       </div>
     </MotionConfig>
   );
@@ -278,7 +273,7 @@ const FoldList = forwardRef<HTMLDivElement, { spring: Transition; children: Reac
 });
 
 // The logo: the Zipzap bolt and the lowercase wordmark, drawn at the bolt's scale with the logo's own
-// gap. Nothing else in it and nothing moves: it is the anchor of the left column.
+// gap, then the word "skills" on the wordmark's baseline. Nothing moves: it is the anchor of the left column.
 // The word as six letters (drawn in the logo's own coordinates, 36.6 units tall), so each can move.
 const LOGO_LETTERS = [
   { x: 28.642, w: 20.358, d: "M32.69 27.12V23.41L40.64 13.33H32.87V8.4H48.06V12.11L40.14 22.19H48.24V27.12Z" },
@@ -290,11 +285,12 @@ const LOGO_LETTERS = [
 ];
 function Logo() {
   return (
-    <span className="pg__logo" role="img" aria-label="Zipzap">
+    <span className="pg__logo" role="img" aria-label="Zipzap skills">
       <svg className="pg__logo-mark" viewBox="0 0 28.642 35.884" aria-hidden><path d="M0 14.298V28.853L19.15 14.298V0Z" /><path d="M9.492 21.329V35.884L28.642 7.031Z" /></svg>
       <span className="pg__logo-letters" aria-hidden>
         {LOGO_LETTERS.map((l, i) => <svg key={i} viewBox={`${l.x} 0 ${l.w} 36.6`} style={{ width: l.w * (22.44 / 36.6) }}><path d={l.d} /></svg>)}
       </span>
+      <span className="pg__logo-name" aria-hidden>skills</span>
     </span>
   );
 }

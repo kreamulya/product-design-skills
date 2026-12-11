@@ -17,6 +17,7 @@ import {
   PressButton,
   Reveal,
   PersonalityContext,
+  SpeedContext,
   Spinner,
   SwapIcon,
   TileSpeed,
@@ -203,13 +204,15 @@ function MoodBlock({ mood }: { mood: Personality }) {
 // content sits in the true center; the label does not push it), "cols" (four side by side, label on top).
 function Compare({ title, text, lane, interactive, layout = "rows" }: { title: string; text: string; lane: (run: number) => ReactNode; interactive?: boolean; layout?: "rows" | "rows-center" | "cols" }) {
   const [run, setRun] = useState(0);
+  const [speed, setSpeed] = useState(1); // this card's own speed
   return (
     <Reveal as="section">
       <Mark at={`actions/${title}`}>
       <h3>{title}</h3>
       <p>{text}</p>
+      <SpeedContext.Provider value={speed}>
       <figure className="core__frame">
-        <TileSpeed className={interactive ? "core__speed core__speed--alone" : "core__speed"} />
+        <TileSpeed value={speed} onChange={setSpeed} className={interactive ? "core__speed core__speed--alone" : "core__speed"} />
         {!interactive && (
           <PlayButton onClick={() => setRun((r) => r + 1)} />
         )}
@@ -224,6 +227,7 @@ function Compare({ title, text, lane, interactive, layout = "rows" }: { title: s
           ))}
         </div>
       </figure>
+      </SpeedContext.Provider>
       </Mark>
     </Reveal>
   );
